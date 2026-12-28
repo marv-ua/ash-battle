@@ -61,16 +61,21 @@ main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:16px;g
 .prop,.u{position:absolute;width:12.5%;height:9.0909%;pointer-events:none}
 .prop svg,.u svg{position:absolute;left:-15%;bottom:4%;width:130%;aspect-ratio:1;overflow:visible}
 .u{transition:left .11s linear,top .11s linear}
+.fort{position:absolute;left:0;width:100%;height:5.5%;pointer-events:none}
 .u i{position:absolute;left:8%;right:8%;bottom:2%;height:36%;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #1a0806}
 .u.s1 svg{transform:scaleX(-1)}
 .u.done svg{opacity:.6}
 .u.dead{opacity:0;transition:opacity .4s}
 .u em{position:absolute;left:50%;bottom:-13%;transform:translateX(-50%);background:#1a0806;border-bottom:3px solid var(--c);border-radius:4px;padding:0 2px;font:800 13px/14px "Alegreya Sans","Trebuchet MS",sans-serif;color:#fff;white-space:nowrap}
+.u em.cool{color:#c9a58d;border-bottom-style:dashed}
 .fx{position:absolute;pointer-events:none;z-index:90;transform:translate(-50%,-50%)}
 .num{font:800 21px/1 "Alegreya Sans","Trebuchet MS",sans-serif;color:#fff;text-shadow:0 0 3px #400,0 2px 0 #8d0d08,1px 0 0 #8d0d08,-1px 0 0 #8d0d08}
 .arrow{width:26px;height:4px;background:#fff0cf;border-radius:2px;box-shadow:0 0 0 1px #351009}
 .spear{width:44px;height:5px;background:#efe4c8}
 .stone{width:20px;height:20px;border-radius:50%;background:#a39a90;box-shadow:inset -4px -4px 0 #6d655e,0 0 0 2px #351009}
+.skill{z-index:95;display:grid;justify-items:center;gap:1px}
+.skill svg{width:clamp(46px,11vw,60px);aspect-ratio:1;filter:none}
+.skill b{background:#1a0806;border-radius:4px;padding:1px 6px;font-size:14px;line-height:1.2;white-space:nowrap;color:#ffd98a}
 .boom{width:12%;aspect-ratio:1}
 #end{position:absolute;inset:0;z-index:100;border-radius:10px;background:#220c08eb;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center}
 #end h2{font-size:44px}
@@ -114,6 +119,11 @@ main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:16px;g
 #foodbar{height:100%;background:var(--hot)}
 #fore{background:var(--hot);color:#2a0f08;border-radius:8px;padding:12px 14px;display:grid;gap:8px;font-weight:700}
 #fore button{background:#7d0f0a;color:#fff}
+#skills{display:grid;gap:10px}
+#skills div{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start;line-height:1.25;font-size:16px;color:var(--soft)}
+#skills .off svg{opacity:.4}
+#skills svg{width:48px;height:48px}
+#skills b{display:block;color:var(--ink);font-size:17px}
 #log{margin:0;padding:0;list-style:none;font-size:16px;color:var(--soft);display:grid;gap:4px}
 #log li:first-child{color:var(--ink)}
 details{border-top:2px solid #7c3d2a;padding-top:4px}
@@ -140,11 +150,13 @@ details ul{margin:0;padding-left:20px;display:grid;gap:6px}
 <div class="food" style="margin-top:8px"><div id="foodbar"></div></div>
 </div>
 <div class="row"><button id="ready" class="go">В бой</button><button id="rand" data-en="Random army">Случайная армия</button><button id="clear" data-en="Clear">Очистить</button><button id="map" data-en="New map">Другая карта</button></div>
+<div class="row"><label for="site" data-en="Battle site">Место боя</label><select id="site"><option value="field" data-en="Open field">Чистое поле</option><option value="res" data-en="Resource site">Точка ресурсов</option><option value="fort1" data-en="Red fortress">Крепость красных</option><option value="fort0" data-en="Blue fortress">Крепость синих</option></select></div>
 </div>
 <div id="fight" class="stack" hidden>
 <div class="row"><button id="endturn" class="go" data-en="End turn">Завершить ход</button><button id="undo" data-en="Undo move">Отменить шаг</button><button id="auto" aria-pressed="false">Автобой</button></div>
 </div>
 <dl id="stats"></dl>
+<div id="skills"></div>
 <ul id="log"></ul>
 <details><summary data-en="Rules">Правила</summary><ul>
 <li data-en="Sides take turns, each moving all of its squads. A squad may move and strike once. After striking it cannot move.">Стороны ходят по очереди, каждая всеми своими отрядами. Отряд может пройти и один раз ударить. После удара он ходить не может.</li>
@@ -152,7 +164,10 @@ details ul{margin:0;padding-left:20px;display:grid;gap:6px}
 <li data-en="Damage grows with troop count and attack and shrinks with the target’s defense. Damage divided by health gives the losses.">Урон растёт с числом воинов и атакой, снижается защитой цели. Урон делится на здоровье: получаются потери.</li>
 <li data-en="Survivors strike back at half strength if the attacker is within their range. Archers also deal half damage at point-blank.">Выжившие отвечают в половину силы, если достают до нападающего. Стрелки вплотную тоже бьют вполовину.</li>
 <li data-en="Ranged attacks lose 10% of their damage for each square beyond the third: 50% remains at 8 squares, 30% at 10.">Дальний выстрел слабеет на 10% за каждую клетку после третьей: на 8 клетках остаётся 50% урона, на 10 – 30%.</li>
-<li data-en="Crushers can move or shoot in a turn, not both. Their stones fly over rocks.">Крушители за ход либо идут, либо стреляют. Их камни перелетают через скалы.</li>
+<li data-en="Crushers strike every other turn. Their stones fly over rocks.">Крушители бьют через ход. Их камни перелетают через скалы.</li>
+<li data-en="Skills trigger on their own, and an icon appears above the squad. Your chosen target is always attacked first; skill blows come after it. The forecast leaves out chance-based skills.">Навыки срабатывают сами, и над отрядом появляется иконка. Выбранная цель всегда получает удар первой, удары навыков идут после. Прогноз не учитывает навыки с шансом.</li>
+<li data-en="The side that moves first deals half damage in round one, which evens out its advantage.">Кто ходит первым, в первом раунде бьёт вполовину. Это уравнивает его преимущество.</li>
+<li data-en="The battle site turns on fortress and resource skills. At a fortress one side defends and the other attacks.">Место боя включает навыки для крепости и точки ресурсов. У крепости одна сторона обороняется, другая атакует.</li>
 <li data-en="Rocks block both movement and shots. Lava cannot be crossed, but you can shoot over it.">Скалы закрывают путь и обстрел. Через лаву нельзя пройти, но можно стрелять.</li>
 <li data-en="An army holds up to 100,000 troops. Provision use shows the army’s upkeep. The survivors’ load is the winner’s loot. If both sides still stand after 30 rounds, the greater power wins.">В армии может быть до 100 000 воинов. Провизия показывает расход на содержание армии. Нагрузка выживших: добыча победителя. Если через 30 раундов живы обе стороны, побеждает большая сила.</li>
 </ul></details>
@@ -269,12 +284,80 @@ $('ground').innerHTML=`<defs><linearGradient id="gg" x1="0" y1="0" x2=".5" y2="1
 <g fill="none" stroke="#ff8a2a" stroke-width="2.5" stroke-linecap="round"><path d="M0 505L70 480L120 520L205 498M800 440L730 470L690 445"/></g>
 <g fill="#7d3f27">${[[90,90],[620,70],[250,330],[540,560],[700,700],[140,860],[380,470],[660,330]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="7"/><ellipse cx="${x+24}" cy="${y+8}" rx="7" ry="4"/>`).join('')}</g>`;
 
+/* ---------- навыки ---------- */
+// Числа, которых нет на карточках войск: HALF (сила прыжка, прорыва и точного удара), MOMENT (сила каждого из 5 ударов)
+const HALF=.5, MOMENT=.2, CRIT={w9:.1,w11:.11,b11:.1,a10:.05}, CRITID={w9:'smash',w11:'heavy',b11:'mortal',a10:'heart'}, EVADE={r10:.1,b11:.12};
+const CAV=['r10','b9','b11'], FOOT=['a10','p9','p11'], chance=p=>Math.random()<p;
+const disc=(bg,g)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1a0806"/><circle cx="50" cy="50" r="43" fill="${bg}"/><path d="M12 62A43 43 0 0 0 88 62A60 60 0 0 1 12 62z" fill="#0002"/><g stroke="#241009" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${g}</g></svg>`;
+const jump='<circle cx="60" cy="24" r="8" fill="#241009"/><path d="M56 32L38 44L46 60L30 78M46 60L64 66L60 84M54 36L74 46L84 34M50 38L30 32L22 44" fill="none" stroke-width="9"/>';
+const SKILL={
+arkan:{n:'Аркан',e:'Lasso',d:'Урон по Всадникам +20%, по Верховым лучникам +30%.',x:'+20% damage to Riders, +30% to Mounted Archers.',i:disc('#e8662a','<ellipse cx="56" cy="36" rx="25" ry="15" fill="none" stroke-width="12"/><ellipse cx="56" cy="36" rx="25" ry="15" fill="none" stroke="#ffe6b0" stroke-width="6"/><path d="M36 46Q22 58 38 66T34 86" fill="none" stroke-width="12"/><path d="M36 46Q22 58 38 66T34 86" fill="none" stroke="#ffe6b0" stroke-width="6"/>')},
+fierce:{n:'Свирепость',e:'Ferocity',d:'Значительно увеличивает урон. Уже учтено в характеристиках.',x:'Greatly increases damage. Already included in the stats.',i:disc('#f08a24','<path d="M30 82L66 26" stroke="#7a3f1c" stroke-width="9"/><path d="M52 20Q82 14 86 46Q70 40 58 46Z" fill="#c9d3d6"/><path d="M78 30Q86 38 86 46Q78 42 72 42z" fill="#c22318"/><path d="M80 54V66M68 52V60" stroke="#c22318" stroke-width="6"/>')},
+smash:{n:'Разгром',e:'Smash',d:'При атаке 10% шанс нанести тройной урон.',x:'10% chance to deal triple damage when attacking.',i:disc('#ffb52e','<path d="M14 50L38 34L58 40L62 58L42 68L22 66z" fill="#d9925f"/><path d="M38 34L42 50M48 37L51 52" fill="none"/><path d="M66 40L88 26L80 48L94 56L78 62L84 82L66 68z" fill="#8d8078"/>')},
+leap:{n:'Прыжок смерти',e:'Death Leap',d:'40% шанс дополнительно ударить в половину силы по ближайшим наездникам, а если их нет, по отряду переднего ряда.',x:'40% chance of an extra half-strength blow at the nearest cavalry or, with none left, at the front row.',i:disc('#ffc928',jump)},
+block:{n:'Блок',e:'Block',d:'Урон от Лучников и Метателей −14%.',x:'−14% damage from Archers and Throwers.',i:disc('#f7a12a','<circle cx="46" cy="54" r="27" fill="#9c5a2c"/><circle cx="46" cy="54" r="17" fill="#e9d5ae"/><circle cx="46" cy="54" r="6" fill="#8d8078"/><path d="M88 14L56 42M88 38L64 56" stroke="#fff3d8" stroke-width="5"/>')},
+brute:{n:'Грубая сила',e:'Brute Force',d:'Значительно увеличивает защиту. Уже учтено в характеристиках.',x:'Greatly increases defense. Already included in the stats.',i:disc('#e8662a','<circle cx="50" cy="50" r="29" fill="#9c5a2c"/><circle cx="50" cy="50" r="19" fill="#e9d5ae"/><path d="M50 21V79M21 50H79" fill="none"/><circle cx="50" cy="50" r="8" fill="#e0b13c"/>')},
+tough:{n:'Прочность',e:'Toughness',d:'Значительно улучшает здоровье. Уже учтено в характеристиках.',x:'Greatly improves health. Already included in the stats.',i:disc('#f08a24','<circle cx="50" cy="27" r="11" fill="#241009"/><path d="M26 46Q50 34 74 46L68 62L62 58L60 86H40L38 58L32 62z" fill="#241009"/>')},
+wall:{n:'Заслон',e:'Barrier',d:'50% шанс уклониться от Прорыва наездников.',x:'50% chance to dodge a cavalry Breakthrough.',i:disc('#ffc928','<path d="M18 30H46V62Q46 76 32 82Q18 76 18 62z" fill="#9c5a2c"/><path d="M32 30V82" fill="none"/><path d="M88 34L58 50L88 66M60 50H92" fill="none" stroke="#c22318" stroke-width="8"/>')},
+heavy:{n:'Тяжёлый удар',e:'Heavy Blow',d:'При атаке 11% шанс нанести тройной урон.',x:'11% chance to deal triple damage when attacking.',i:disc('#ffd84a','<path d="M22 24L52 58" stroke="#7a3f1c" stroke-width="10"/><path d="M50 36L74 58L58 76L34 52z" fill="#8d8078" transform="rotate(6 54 56)"/><path d="M72 76L86 88M80 62L94 66M60 82L62 94" stroke="#c22318" stroke-width="6"/>')},
+sharp:{n:'Острота',e:'Sharpness',d:'Повышенная атака уже учтена в характеристиках. Удар снижает защиту цели на 5% до конца боя.',x:'The attack bonus is already in the stats. A blow lowers the target’s defense by 5% until the battle ends.',i:disc('#ffc928','<path d="M50 88V16" stroke="#7a3f1c" stroke-width="9"/><path d="M46 24Q20 14 14 50Q30 42 46 50zM54 24Q80 14 86 50Q70 42 54 50z" fill="#c9d3d6"/><path d="M14 50Q16 26 32 22M86 50Q84 26 68 22" fill="none" stroke="#fff"/>')},
+contra:{n:'Продвинутый контрудар',e:'Advanced Counter',d:'По наездникам: точность +5%, урон по Всадникам +40%, по Верховым лучникам +50%. 10% шанс контратаки при Прорыве.',x:'Against cavalry: +5% accuracy, +40% damage to Riders, +50% to Mounted Archers. 10% chance to counter a Breakthrough.',i:disc('#ffd84a','<path d="M44 12Q58 34 52 56L74 82L56 74L50 90L42 72L22 80L38 54Q42 32 32 14z" fill="#6d4a30"/><path d="M12 46L88 34M26 36L30 52M66 28L70 46" fill="none" stroke="#5c653c" stroke-width="6"/>')},
+rush:{n:'Прорыв',e:'Breakthrough',d:'44% шанс дополнительно ударить в половину силы по дальнему ряду на любом расстоянии.',x:'44% chance of an extra half-strength blow at the back row at any distance.',i:disc('#e8662a','<path d="M14 70Q18 48 40 48Q56 42 66 32L78 28L86 38L76 44Q72 58 58 62L70 80L62 84L46 66L30 70L20 86L12 82z" fill="#241009"/><circle cx="46" cy="24" r="8" fill="#241009"/><path d="M46 30V50M48 36L62 30M34 22L78 12" fill="none" stroke-width="6"/>')},
+rush2:{n:'Мощный прорыв',e:'Mighty Breakthrough',d:'44% шанс дополнительно ударить в половину силы по дальнему ряду на любом расстоянии. Атака прорыва +5%.',x:'44% chance of an extra half-strength blow at the back row at any distance, with +5% attack.',i:disc('#ffc928','<path d="M14 70Q18 48 40 48Q56 42 66 32L78 28L86 38L76 44Q72 58 58 62L70 80L62 84L46 66L30 70L20 86L12 82z" fill="#241009"/><circle cx="46" cy="24" r="8" fill="#241009"/><path d="M46 30V50M48 36L62 30M34 22L78 12" fill="none" stroke-width="6"/>')},
+thunder:{n:'Раскаты грома',e:'Rolling Thunder',d:'Значительно увеличивает скорость. Уже учтено в характеристиках.',x:'Greatly increases speed. Already included in the stats.',i:disc('#f08a24','<path d="M12 40Q22 34 30 42Q48 36 66 40Q82 44 90 32Q90 48 74 52L82 66L74 70L62 56L44 58L34 74L26 72L30 56Q20 54 12 48z" fill="#241009"/>')},
+loot:{n:'Борьба за ресурсы',e:'Resource Fight',d:'Атака +10% в битве на точке ресурсов.',x:'+10% attack in a battle at a resource site.',i:disc('#f08a24','<path d="M16 66H46V80H16zM24 52H54V66H24z" fill="#9c5a2c"/><path d="M58 60L70 48L84 56L82 78L60 80z" fill="#e0b13c"/><path d="M44 22Q66 14 72 32Q66 46 48 42Q36 36 44 22z" fill="#c22318"/><circle cx="57" cy="31" r="5" fill="#fff3d8"/>')},
+hail:{n:'Град стрел',e:'Hail of Arrows',d:'При Прорыве 50% шанс нанести урон ещё раз.',x:'On a Breakthrough, 50% chance to deal the damage once more.',i:disc('#ffc928','<g transform="translate(50 56) rotate(-90) scale(1)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(33 60) rotate(-105) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(67 60) rotate(-75) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(19 66) rotate(-120) scale(0.6)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(81 66) rotate(-60) scale(0.6)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+dodge:{n:'Уклонение',e:'Dodge',d:'Шанс уклониться от урона 10%.',x:'10% chance to dodge damage.',i:disc('#f08a24','<g opacity=".45"><circle cx="70" cy="28" r="9" fill="#7a2c10"/><path d="M58 42Q70 36 82 42L76 84H62z" fill="#7a2c10"/></g><circle cx="42" cy="26" r="10" fill="#241009"/><path d="M26 42Q42 34 58 42L52 60L50 86H34L30 60z" fill="#241009"/>')},
+dodge2:{n:'Моментальное уклонение',e:'Instant Dodge',d:'Шанс уклониться от урона 12%.',x:'12% chance to dodge damage.',i:disc('#ffc928','<path d="M10 34H34M8 50H28M14 66H34" stroke="#fff3d8" stroke-width="6"/><g transform="translate(6 0)"><circle cx="64" cy="26" r="8" fill="#241009"/><path d="M58 34L42 48L56 60L48 80M42 48L28 62L18 58M56 38L72 50L84 44" fill="none" stroke-width="9"/></g>')},
+fury:{n:'Неистовая ярость',e:'Frenzied Rage',d:'После Прорыва атака +15% в следующем раунде.',x:'After a Breakthrough, +15% attack in the next round.',i:disc('#ffc928','<path d="M24 20Q18 40 34 42Q50 34 66 42Q82 40 76 20Q90 34 80 50Q76 58 72 60L66 80Q50 92 34 80L28 60Q22 56 20 50Q10 34 24 20z" fill="#3a160c"/><path d="M36 56L46 61M64 56L54 61" stroke="#ff5a1f" stroke-width="6"/><path d="M44 76Q50 72 56 76" stroke="#fff3d8" fill="none"/>')},
+mortal:{n:'Смертельный удар',e:'Mortal Strike',d:'10% шанс нанести тройной урон.',x:'10% chance to deal triple damage.',i:disc('#ffc928','<path d="M44 58L62 44L82 52L84 72L64 82L46 76z" fill="#8d8078"/><path d="M62 44L66 62L58 80" fill="none"/><g transform="translate(38 34) rotate(45) scale(1)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+hide:{n:'Толстокожесть',e:'Thick Hide',d:'Высокая защита и здоровье. Уже учтено в характеристиках.',x:'High defense and health. Already included in the stats.',i:disc('#f08a24','<path d="M22 28L38 34Q50 28 62 34L80 26L76 46Q82 56 78 72L62 66Q50 74 38 66L20 74L24 54Q18 42 22 28z" fill="#d9b98a"/><path d="M50 36V62M40 46H60" stroke="#9c7a4c" fill="none"/>')},
+burden:{n:'Нагрузка',e:'Burden',d:'Самая высокая нагрузка, но маленькая скорость. Уже учтено в характеристиках.',x:'The highest load, but low speed. Already included in the stats.',i:disc('#e8662a','<path d="M20 80V52Q22 32 44 34Q52 20 66 26Q80 34 76 52Q74 70 84 74Q78 82 70 72L66 56L58 60V80H46V66H34V80z" fill="#241009"/><path d="M64 50Q74 62 88 50" stroke="#fff3d8" stroke-width="5" fill="none"/>')},
+sdef:{n:'Осадная оборона',e:'Siege Defense',d:'Защита +45% при атаке на крепость.',x:'+45% defense when attacking a fortress.',i:disc('#f08a24','<path d="M20 80V48L27 40L34 48L41 40L48 48L55 40L62 48V80z" fill="#9c5a2c"/><path d="M34 80V66H48V80" fill="#241009"/><circle cx="68" cy="66" r="18" fill="#c9d3d6"/><circle cx="68" cy="66" r="7" fill="#8d8078"/>')},
+wild:{n:'Неукротимость',e:'Indomitable',d:'Защита +15%. Действует постоянно.',x:'+15% defense. Always active.',i:disc('#ffc928','<path d="M50 14L58 30L76 22L72 40L90 46L74 56L82 74L62 70L50 88L40 70L20 76L27 57L10 48L28 40L22 22L41 30z" fill="#7a2c10"/><circle cx="50" cy="50" r="17" fill="#c22318"/><path d="M40 60L46 38L54 60zM56 58L64 42L66 58z" fill="#fff3d8"/>')},
+anger:{n:'Гнев',e:'Anger',d:'Большая сила атаки уже учтена. Скорость атаки вдвое ниже: удар через ход.',x:'The high attack is already in the stats. Attack speed is halved: strikes every other turn.',i:disc('#f08a24','<path d="M12 62Q12 38 36 38Q54 28 66 42Q78 44 80 54Q88 44 88 26Q96 48 84 66Q74 72 64 66L62 82H52L50 70H32L30 82H20L18 70Q12 68 12 62z" fill="#241009"/>')},
+eagle:{n:'Орлиный глаз',e:'Eagle Eye',d:'Значительно увеличивает радиус атаки. Уже учтено в характеристиках.',x:'Greatly increases attack range. Already included in the stats.',i:disc('#f08a24','<path d="M20 80Q14 40 44 24Q72 18 82 42Q92 52 84 66Q80 52 66 54Q60 66 66 82z" fill="#3a160c"/><path d="M70 40Q88 40 84 64Q78 52 66 53z" fill="#ffc146"/><circle cx="58" cy="40" r="5" fill="#fff3d8"/>')},
+satk:{n:'Усиленная атака',e:'Reinforced Assault',d:'Атака +10% при атаке на крепость.',x:'+10% attack when attacking a fortress.',i:disc('#f08a24','<path d="M20 80V48L27 40L34 48L41 40L48 48L55 40L62 48V80z" fill="#9c5a2c"/><path d="M34 80V66H48V80" fill="#241009"/><path d="M56 86L80 46" stroke="#7a3f1c" stroke-width="7"/><path d="M68 44Q90 34 94 58Q82 54 74 60z" fill="#c9d3d6"/>')},
+meteor:{n:'Метеорит',e:'Meteorite',d:'Атака +20%. Действует постоянно.',x:'+20% attack. Always active.',i:disc('#ffc928','<path d="M84 12L36 44L30 70L58 74z" fill="#ff5a1f" stroke="none"/><path d="M84 12L48 44L50 64z" fill="#ffe07a" stroke="none"/><circle cx="42" cy="62" r="20" fill="#5a2413"/><path d="M32 56L42 62L38 74M50 52L52 62" stroke="#ff8a2a" fill="none"/>')},
+rage:{n:'Страшная ярость',e:'Dread Rage',d:'Точность +5%, урон по Стражам +6%. Повышенная атака уже учтена. Скорость атаки вдвое ниже: удар через ход.',x:'+5% accuracy, +6% damage to Guards. The attack bonus is already in the stats. Attack speed is halved: strikes every other turn.',i:disc('#ffc928','<path d="M12 62Q12 38 36 38Q54 28 66 42Q78 44 80 54Q88 44 88 26Q96 48 84 66Q74 72 64 66L62 82H52L50 70H32L30 82H20L18 70Q12 68 12 62z" fill="#241009"/>')},
+terror:{n:'Атакующий террор',e:'Assault Terror',d:'Атака +20% при атаке на крепость, защита +10% при её обороне.',x:'+20% attack when attacking a fortress, +10% defense when defending one.',i:disc('#ffc928','<path d="M20 80V48L27 40L34 48L41 40L48 48L55 40L62 48V80z" fill="#9c5a2c"/><path d="M34 80V66H48V80" fill="#241009"/><path d="M58 78L78 34" stroke="#7a3f1c" stroke-width="7"/><path d="M66 30L78 20L92 30L88 44L74 44z" fill="#8d8078"/><path d="M28 34V18L44 24L28 30" fill="#c22318"/>')},
+combo:{n:'Взрывное комбо',e:'Explosive Combo',d:'30% шанс дополнительной атаки, затем 10% шанс второй и 3% шанс третьей.',x:'30% chance of an extra attack, then 10% for a second and 3% for a third.',i:disc('#ffc928','<g opacity=".45" transform="translate(20 -20) scale(.8)"><path d="M34 40L52 28L72 38L76 58L60 74L40 70L30 56z" fill="#6d5c55"/></g><g transform="translate(-8 10)"><path d="M34 40L52 28L72 38L76 58L60 74L40 70L30 56z" fill="#6d5c55"/></g><path d="M14 30Q28 30 32 50" stroke="#7a3f1c" stroke-width="6" fill="none"/>')},
+boost:{n:'Усиление',e:'Empower',d:'Значительно увеличивает атаку Метателей. Уже учтено в характеристиках.',x:'Greatly increases the attack of Throwers. Already included in the stats.',i:disc('#f08a24','<circle cx="46" cy="38" r="9" fill="#241009"/><path d="M34 86L38 54H56L64 86M54 56L74 34M38 56L18 48" fill="none" stroke-width="10"/><g transform="translate(54 20) rotate(-8) scale(0.95)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+reach:{n:'Стрельба',e:'Marksmanship',d:'Значительно увеличивает радиус атаки. Уже учтено в характеристиках.',x:'Greatly increases attack range. Already included in the stats.',i:disc('#f08a24','<g transform="translate(54 30) rotate(0) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(48 50) rotate(0) scale(1)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(56 70) rotate(0) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+fdef:{n:'Защита',e:'Defense',d:'Атака +10% при обороне крепости.',x:'+10% attack when defending a fortress.',i:disc('#f08a24','<path d="M22 82L27 44H53L58 82z" fill="#a39a90"/><path d="M22 44V26H31V33H36V26H44V33H49V26H58V44z" fill="#8d8078"/><path d="M62 84L78 50" stroke="#7a3f1c" stroke-width="6"/><path d="M68 48Q88 38 92 60Q82 56 74 62z" fill="#c9d3d6"/>')},
+fdef2:{n:'Усиленная защита',e:'Reinforced Defense',d:'Атака +20% при обороне крепости.',x:'+20% attack when defending a fortress.',i:disc('#ffc928','<path d="M22 82L27 44H53L58 82z" fill="#a39a90"/><path d="M22 44V26H31V33H36V26H44V33H49V26H58V44z" fill="#8d8078"/><path d="M62 84L78 50" stroke="#7a3f1c" stroke-width="6"/><path d="M68 48Q88 38 92 60Q82 56 74 62z" fill="#c9d3d6"/>')},
+pierce:{n:'Пронзающий удар',e:'Piercing Strike',d:'При атаке 40% шанс дополнительно атаковать ещё 1 отряд.',x:'40% chance to attack 1 more squad.',i:disc('#f08a24','<path d="M92 50L30 26M92 50L24 40M92 50L30 74M92 50L24 60" stroke="#ffe6b0" stroke-width="3"/><g transform="translate(48 50) rotate(0) scale(1.15)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+moment:{n:'Решающий момент',e:'Decisive Moment',d:'Перед боем отряд наносит 5 точных ударов по случайным целям, каждый в 20% силы.',x:'Before the battle the squad lands 5 precise strikes on random targets, each at 20% strength.',i:disc('#ffc928','<g transform="translate(40 34) rotate(135) scale(0.7)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(62 30) rotate(135) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(48 54) rotate(135) scale(1)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(72 50) rotate(135) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(66 74) rotate(135) scale(0.6)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+aim:{n:'Точный удар',e:'Precise Strike',d:'20% шанс дополнительно ударить в половину силы по случайному отряду, кроме Стражей.',x:'20% chance of an extra half-strength blow at a random squad other than Guards.',i:disc('#f08a24','<circle cx="60" cy="50" r="26" fill="none" stroke="#fff3d8" stroke-width="5"/><circle cx="60" cy="50" r="12" fill="none" stroke="#c22318" stroke-width="5"/><g transform="translate(36 50) rotate(0) scale(0.9)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+volley:{n:'Непрерывная стрельба',e:'Rapid Fire',d:'Атакует 2 раза подряд.',x:'Attacks 2 times in a row.',i:disc('#f08a24','<g transform="translate(38 36) rotate(-45) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(58 42) rotate(-45) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(42 62) rotate(-45) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g><g transform="translate(66 66) rotate(-45) scale(0.8)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+skull:{n:'Проникновение',e:'Penetration',d:'Урон +15% по всем войскам, кроме Стражей.',x:'+15% damage to all troops except Guards.',i:disc('#e8662a','<path d="M20 52Q20 24 48 24Q74 26 72 52Q70 62 62 64V78H34V66Q22 64 20 52z" fill="#f3e3bd"/><circle cx="38" cy="50" r="7" fill="#241009"/><circle cx="57" cy="50" r="7" fill="#241009"/><path d="M43 78V70M52 78V70"/><g transform="translate(76 26) rotate(145) scale(0.7)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+heart:{n:'Выстрел в сердце',e:'Heart Shot',d:'5% шанс нанести тройной урон.',x:'5% chance to deal triple damage.',i:disc('#f08a24','<path d="M50 84Q14 56 22 36Q34 20 50 38Q66 20 78 36Q86 56 50 84z" fill="#c22318"/><g transform="translate(52 48) rotate(-45) scale(1)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')},
+ghost:{n:'Призрачная стрела',e:'Phantom Arrow',d:'50% шанс нанести 50% урона одному отряду дальнего ряда.',x:'50% chance to deal 50% damage to one back-row squad.',i:disc('#ffc928','<path d="M18 74L42 56L32 34L62 46L82 72" stroke="#c22318" stroke-width="3" fill="none"/><circle cx="18" cy="74" r="4" fill="#ff5a1f"/><circle cx="82" cy="72" r="4" fill="#ff5a1f"/><circle cx="32" cy="34" r="4" fill="#ff5a1f"/><g transform="translate(56 40) rotate(-40) scale(1)"><path d="M-26 0H14" stroke="#7a3f1c" stroke-width="6"/><path d="M12-9L32 0L12 9z" fill="#c9d3d6"/><path d="M-26 0L-34-7M-26 0L-34 7" stroke="#fff3d8"/></g>')}};
+const HAS={g10:['block','brute','tough','wall'],w9:['arkan','fierce','smash','leap'],w11:['heavy','sharp','leap','contra'],x9:['hide','burden','sdef','wild'],r10:['rush','thunder','dodge','fury'],b9:['rush','thunder','loot','hail'],b11:['rush2','dodge2','mortal','hail'],a10:['volley','skull','heart','ghost'],p9:['boost','reach','fdef','pierce'],p11:['fdef2','moment','aim','pierce'],c10:['anger','eagle','satk','meteor'],c11:['rage','terror','combo','meteor']};
+const PLACE={loot:'res',sdef:'fort',satk:'fort',terror:'fort',fdef:'fort',fdef2:'fort'};
+// место боя: field, res, fort0 (обороняются синие), fort1 (обороняются красные)
+const role=u=>S.site[0]==='f'&&S.site!=='field'?(u.side===+S.site[4]?'def':'att'):S.site;
+const atkOf=u=>{const p=role(u),t=u.t;return T[t].a*(siege(t)?1.2:1)*(u.fury===S.round&&S.phase==='battle'?1.15:1)*
+  (p==='att'?({c10:1.1,c11:1.2}[t]||1):p==='def'?({p9:1.1,p11:1.2}[t]||1):p==='res'&&t==='b9'?1.1:1)};
+const defOf=u=>{const p=role(u),t=u.t;return T[t].d*(t==='x9'?(p==='att'?1.6:1.15):t==='c11'&&p==='def'?1.1:1)*(u.sharp?.95:1)};
+// поправки урона для пары отрядов и навыки, которые при этом сработали
+function mods(u,t){const a=u.t,b=t.t,cav=CAV.includes(b),arch=b[0]==='b',own=[],foe=[];let m=1;
+  if(a==='w9'&&cav){m*=arch?1.3:1.2;own.push('arkan')}
+  if(a==='w11'&&cav){m*=arch?1.5:1.4;own.push('contra')}
+  if(a==='w11'&&!t.sharp)own.push('sharp');
+  if(a==='a10'&&b!=='g10'){m*=1.15;own.push('skull')}
+  if(a==='c11'&&b==='g10'){m*=1.06;own.push('rage')}
+  if(u.fury===S.round)own.push('fury');
+  if(b==='g10'&&FOOT.includes(a)){m*=.86;foe.push('block')}
+  return{m,own,foe}}
+const evade=(u,t)=>Math.max(0,(EVADE[t.t]||0)-(u.t==='c11'||(u.t==='w11'&&CAV.includes(t.t))?.05:0));
+
 /* ---------- состояние ---------- */
 let S, busy=false, gen=0, els={};
 const DEF={rock:[[2,4],[5,6],[0,5],[7,5]],lava:[[5,3],[2,7]]};
 const START=[['g10',16000,2,8],['x9',14000,3,8],['w11',9000,5,8],['r10',14000,7,8],['p9',11000,1,9],['b11',8000,6,9],['a10',10000,4,9],['c10',12000,3,10]];
 const mk=(t,n,x,y,side)=>({id:'u'+(S.nid++),t,n,n0:n,x,y,side,moved:false,done:false});
-const fresh=(keep)=>{const o=S;S={v:3,phase:'setup',mode:keep?o.mode:'ai',limit:keep?o.limit:100000,obs:keep?o.obs:DEF,units:[],nid:1,side:0,turn:0,round:1,pick:'g10',sel:null,aim:null,back:null,auto:false,log:[],start:null,win:null}};
+const fresh=(keep)=>{const o=S;S={v:3,site:keep?o.site:'field',phase:'setup',mode:keep?o.mode:'ai',limit:keep?o.limit:100000,obs:keep?o.obs:DEF,units:[],nid:1,side:0,turn:0,round:1,pick:'g10',sel:null,aim:null,back:null,auto:false,log:[],start:null,win:null}};
 const at=(x,y)=>S.units.find(u=>u.n>0&&u.x===x&&u.y===y);
 const by=id=>S.units.find(u=>u.id===id);
 const has=(l,x,y)=>l.some(c=>c[0]===x&&c[1]===y);
@@ -291,9 +374,12 @@ const reach=u=>[...flood(u.x,u.y,u.moved?0:step(u.t),(x,y)=>{const o=at(x,y);ret
 function sees(a,b){if(a.y>b.y||(a.y===b.y&&a.x>b.x))[a,b]=[b,a];const n=Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))*4;
   for(let i=1;i<n;i++){const x=Math.round(a.x+(b.x-a.x)*i/n),y=Math.round(a.y+(b.y-a.y)*i/n);if(has(S.obs.rock,x,y))return false}return true}
 const can=(c,t,k)=>dist(c,t)<=T[k].r&&(siege(k)||sees(c,t));
-function kills(a,b,n,cap,d,m){const A=T[a],B=T[b],near=A.r>1&&d===1?.5:d>3?1.3-d*.1:1;return n<=0?0:Math.min(cap,Math.max(1,Math.round(n*A.a*A.a/(A.a+B.d)*K*near*m/B.h)))}
-function forecast(u,t,c){const d=dist(c,t),k=kills(u.t,t.t,u.n,t.n,d,1),left=t.n-k;return{k,back:can(t,c,t.t)?kills(t.t,u.t,left,u.n,d,.5):0}}
-function spot(u,t){let best=null;for(const c of siege(u.t)?(u.moved?[]:[{x:u.x,y:u.y,d:0,p:null}]):reach(u)){if(!can(c,t,u.t))continue;const f=forecast(u,t,c),v=f.k*T[t.t].p-.8*f.back*T[u.t].p-c.d*.01;if(!best||v>best.v)best={c,f,v}}return best}
+function kills(u,t,n,cap,d,m){if(n<=0||cap<=0)return 0;
+  const atk=atkOf(u),def=defOf(t)*(u.t==='w11'&&!t.sharp?.95:1),near=T[u.t].r>1&&d===1?.5:d>3?1.3-d*.1:1,
+    first=S.phase==='battle'&&S.round===1&&S.side===0&&u.side===0&&m!==MOMENT?.5:1; // уравнивает право первого хода
+  return Math.min(cap,Math.max(1,Math.round(n*atk*atk/(atk+def)*K*near*first*m*mods(u,t).m/T[t.t].h)))}
+function forecast(u,t,c){const d=dist(c,t),k=kills(u,t,u.n,t.n,d,u.t==='a10'?2:1),left=t.n-k;return{k,back:!t.cool&&can(t,c,t.t)?kills(t,u,left,u.n,d,.5):0}}
+function spot(u,t){if(u.cool)return null;let best=null;for(const c of siege(u.t)?[{x:u.x,y:u.y,d:0,p:null}]:reach(u)){if(!can(c,t,u.t))continue;const f=forecast(u,t,c),v=f.k*T[t.t].p-.8*f.back*T[u.t].p-c.d*.01;if(!best||v>best.v)best={c,f,v}}return best}
 
 /* ---------- отрисовка ---------- */
 const pos=(e,o)=>{e.style.left=o.x*100/W+'%';e.style.top=o.y*100/H+'%'};
@@ -301,12 +387,12 @@ $('cells').innerHTML=Array.from({length:W*H},(_,i)=>`<button data-i="${i}"></but
 const cellEls=[...$('cells').children];
 cellEls.forEach((e,i)=>e.onclick=()=>tap(i%W,i/W|0));
 const picks=()=>$('pick').innerHTML=ids.map(t=>`<button data-t="${t}">${svg(t)}<span>${nm(t)}</span></button>`).join('');
-function props(){$('props').innerHTML=[...S.obs.rock.map(c=>[c,ROCK]),...S.obs.lava.map(c=>[c,LAVA])].map(([c,s])=>`<div class="prop" style="left:${c[0]*100/W}%;top:${c[1]*100/H}%;z-index:${s===ROCK?c[1]*2:0}">${s}</div>`).join('')}
+function props(){$('props').innerHTML=[...S.obs.rock.map(c=>[c,ROCK]),...S.obs.lava.map(c=>[c,LAVA])].map(([c,s])=>`<div class="prop" style="left:${c[0]*100/W}%;top:${c[1]*100/H}%;z-index:${s===ROCK?c[1]*2:0}">${s}</div>`).join('')+(S.site.length===5&&S.site!=='field'?`<svg class="fort" style="${S.site==='fort1'?'top:-1.5%':'bottom:-2%'}" viewBox="0 0 800 60" preserveAspectRatio="none">${Array.from({length:25},(_,i)=>`<path d="M${i*32} 60V18L${i*32+16} 2L${i*32+32} 18V60z" fill="${i%2?'#7b4526':'#8f5430'}" stroke="#241009" stroke-width="3"/>`).join('')}<path d="M0 38H800" stroke="#c98d35" stroke-width="7"/></svg>`:'')}
 function drawUnits(){const live=new Set;
   for(const u of S.units){live.add(u.id);let e=els[u.id];
     if(!e){if(u.n<=0)continue;e=els[u.id]=document.createElement('div');e.style.setProperty('--c',`var(--p${u.side})`);e.innerHTML=`<i></i>${svg(u.t)}`;e.tag=document.createElement('div');e.tag.style.setProperty('--c',`var(--p${u.side})`);e.tag.innerHTML='<em></em>';$('units').append(e,e.tag)}
     e.className=`u s${u.side}`+(u.n<=0?' dead':'')+(S.phase==='battle'&&u.side===S.side&&u.done?' done':'');
-    pos(e,u);e.style.zIndex=u.y*2+1;e.tag.className='u'+(u.n<=0?' dead':'');pos(e.tag,u);e.tag.style.zIndex=60;e.tag.firstChild.textContent=short(u.n)}
+    pos(e,u);e.style.zIndex=u.y*2+1;e.tag.className='u'+(u.n<=0?' dead':'');pos(e.tag,u);e.tag.style.zIndex=60;e.tag.firstChild.textContent=short(u.n);e.tag.firstChild.className=u.cool?'cool':''}
   for(const k in els)if(!live.has(k)){els[k].tag.remove();els[k].remove();delete els[k]}}
 function render(){
   const set=S.phase==='setup',sel=by(S.sel),mine=sel&&S.phase==='battle'&&sel.side===S.side&&!sel.done&&!busy&&!isAI(S.side);
@@ -333,17 +419,18 @@ function render(){
     document.querySelectorAll('#pick button').forEach(b=>b.ariaPressed=String(b.dataset.t===(sel?sel.t:S.pick)));
     const f=sum(S.side);$('foodtxt').textContent=_('Войска ','Troops ')+fmt(f)+_(' из ',' of ')+fmt(S.limit)+_(', провизия ',', provisions ')+fmt(sum(S.side,'f'));
     $('foodbar').style.width=S.limit?Math.min(100,f/S.limit*100)+'%':'0';
-    $('limit').value=S.limit;$('del').hidden=!sel;$('max').hidden=!S.limit;
+    $('limit').value=S.limit;$('site').value=S.site;$('del').hidden=!sel;$('max').hidden=!S.limit;
     $('ready').textContent=_('В бой','To battle');$('ready').disabled=!army(0).length||!army(1).length;
     for(const i of[0,1]){$('t'+i).textContent=S.mode==='ai'?(i?_('Противник','Enemy'):_('Моя армия','My army')):N[i];$('t'+i).ariaPressed=String(S.side===i)}
   }else{
     const ai=isAI(S.side);$('endturn').disabled=busy||ai;$('undo').disabled=busy||ai||!S.back;
     $('auto').ariaPressed=String(S.auto);$('auto').textContent=S.auto?_('Остановить автобой','Stop auto-battle'):_('Автобой','Auto-battle');
     $('fore').hidden=!(mine&&aim);
-    if(mine&&aim){const b=spot(sel,aim);if(b)$('foretxt').textContent=`${nm(sel.t)} → ${nm(aim.t)}. `+_(`Враг потеряет ${fmt(b.f.k)} из ${fmt(aim.n)}, `,`The enemy will lose ${fmt(b.f.k)} of ${fmt(aim.n)} and `)+(b.f.back?_(`ответ унесёт ${fmt(b.f.back)} ваших.`,`kill ${fmt(b.f.back)} of yours in return.`):_('ответить не сможет.','cannot strike back.'))}
+    if(mine&&aim){const b=spot(sel,aim);if(b)$('foretxt').textContent=`${nm(sel.t)} → ${nm(aim.t)}. `+_(`Враг потеряет ${fmt(b.f.k)} из ${fmt(aim.n)}, `,`The enemy will lose ${fmt(b.f.k)} of ${fmt(aim.n)} and `)+(b.f.back?_(`ответ унесёт ${fmt(b.f.back)} ваших.`,`kill ${fmt(b.f.back)} of yours in return.`):_('ответить не сможет.','cannot strike back.'))+(CRIT[sel.t]?_(` Шанс тройного урона ${CRIT[sel.t]*100}%.`,` Triple damage chance: ${CRIT[sel.t]*100}%.`):'')}
   }
-  const u=sel,t=u?u.t:S.pick,q=T[t],R=[[_('Сила','Power'),q.p],[_('Атака','Attack'),q.a],[_('Защита','Defense'),q.d],[_('Здоровье','Health'),q.h],[_('Скорость','Speed'),q.s,_(`шаг ${step(t)} кл.`,`${step(t)} squares`)],[_('Нагрузка','Load'),q.l],[_('Радиус','Range'),q.r,siege(t)?_('только стоя','if not moved'):q.r>1?_('дальний бой','ranged'):_('вплотную','melee')],[_('Провизия','Provisions'),q.f]];
+  const u=sel,t=u?u.t:S.pick,q=T[t],R=[[_('Сила','Power'),q.p],[_('Атака','Attack'),q.a],[_('Защита','Defense'),q.d],[_('Здоровье','Health'),q.h],[_('Скорость','Speed'),q.s,_(`шаг ${step(t)} кл.`,`${step(t)} squares`)],[_('Нагрузка','Load'),q.l],[_('Радиус','Range'),q.r,siege(t)?_('удар через ход','every other turn'):q.r>1?_('дальний бой','ranged'):_('вплотную','melee')],[_('Провизия','Provisions'),q.f]];
   $('stats').innerHTML=R.map(r=>`<div><dt>${r[0]}</dt><dd>${dec(r[1])}${r[2]?`<small>${r[2]}</small>`:''}</dd></div>`).join('');
+  $('skills').innerHTML=HAS[t].map(k=>{const z=SKILL[k],off=PLACE[k]&&!(PLACE[k]==='res'?S.site==='res':S.site.length===5&&S.site!=='field');return`<div${off?' class="off"':''}>${z.i}<span><b>${_(z.n,z.e)}</b>${_(z.d,z.x)}${off?_(' Сейчас не действует: другое место боя.',' Inactive now: different battle site.'):''}</span></div>`}).join('');
   $('log').innerHTML=S.log.slice(0,5).map(l=>`<li>${typeof l==='string'?l:_(...l)}</li>`).join('');
 }
 let said=['',''];
@@ -360,7 +447,6 @@ const hint=()=>say(`Выберите войска и число, затем на
 function applyCnt(){const u=by(S.sel);if(u&&S.phase==='setup'){const r=Math.min(cnt(),room(u.t,u));u.n=u.n0=Math.max(1,r);if(r<cnt()){say(`В лимит помещается только ${fmt(r)}.`,`Only ${fmt(r)} fit within the limit.`)}render()}}
 function randomArmy(side){
   S.units=S.units.filter(u=>u.side!==side);
-  const any=l=>l[Math.random()*l.length|0];
   const pool=['g10',any(['w9','w11','x9']),any(['r10','w11','x9']),any(['b9','b11']),any(['a10','p9','p11']),any(['c10','c11','p9']),any(ids)];
   const w=pool.map(()=>1+Math.random()*.8),tot=w.reduce((a,b)=>a+b),lim=S.limit;
   pool.forEach((t,i)=>{const back=T[t].r>1,r=back?(Math.random()<.7?0:1):(Math.random()<.5?2:1),y=side?r:H-1-r;let x,k=0;
@@ -380,7 +466,7 @@ function tapSetup(x,y){const u=at(x,y),sel=by(S.sel);
   const n=Math.min(cnt(),r);S.units.push(mk(S.pick,n,x,y,S.side));say(...(n<cnt()?[`В лимит поместилось ${fmt(n)}.`,`${fmt(n)} fit within the limit.`]:[`${T[S.pick].n}: ${fmt(n)} на позиции.`,`${T[S.pick].e}: ${fmt(n)} in position.`]));render()}
 function ready(){if(!army(0).length||!army(1).length)return;S.sel=null;
   S.start=S.units.map(u=>({...u}));battle()}
-function battle(){S.phase='battle';S.side=0;S.round=1;S.log=[];S.win=null;S.auto=false;$('end').hidden=true;turn();document.querySelector('.score').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
+function battle(){S.phase='battle';S.side=0;S.round=1;S.log=[];S.win=null;S.auto=false;$('end').hidden=true;S.units.some(u=>u.t==='p11')?opening():turn();document.querySelector('.score').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
 
 /* ---------- бой ---------- */
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -388,33 +474,73 @@ const wait=ms=>new Promise(r=>setTimeout(r,S.auto?ms*.6:ms));
 const anim=(e,k,o)=>{if(!calm.matches&&e)return e.animate(k,o)};
 const mid=u=>[(u.x+.5)*100/W,(u.y+.35)*100/H];
 function fx(cls,u,html=''){const e=document.createElement('div');e.className='fx '+cls;const[a,b]=mid(u);e.style.left=a+'%';e.style.top=b+'%';e.innerHTML=html;$('board').append(e);return e}
-async function blow(a,b,k){
+function pop(u,ids){ids.forEach((id,i)=>{const e=fx('skill',u,SKILL[id].i+'<b></b>');e.lastChild.textContent=_(SKILL[id].n,SKILL[id].e);
+    const[x,y]=mid(u),c=ids.length>1?(i-(ids.length-1)/2)*30:0;e.style.left=Math.max(17,Math.min(83,x+c))+'%';e.style.top=Math.max(7,y-9)+'%';
+    anim(e,[{opacity:0,transform:'translate(-50%,-20%) scale(.4)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.15)',offset:.15},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.8},{opacity:0,transform:'translate(-50%,-80%) scale(1)'}],{duration:1500,fill:'both'});setTimeout(()=>e.remove(),1500)});return ids.length?wait(420):null}
+async function blow(a,b,k,leap,miss){
   const E=els[a.id]?.querySelector('svg'),d=dist(a,b),f=a.side?-1:1,g=gen;
-  if(T[a.t].r>1&&d>1){const[ax,ay]=mid(a),[bx,by]=mid(b),R=$('board').getBoundingClientRect(),ang=Math.atan2((by-ay)*R.height,(bx-ax)*R.width);
+  if(T[a.t].r>1&&(d>1||leap)){const[ax,ay]=mid(a),[bx,by]=mid(b),R=$('board').getBoundingClientRect(),ang=Math.atan2((by-ay)*R.height,(bx-ax)*R.width);
     const st=siege(a.t),hi=st?16:5,ms=st?480:330;
     for(let i=0;i<(st?2:4);i++){const e=fx('arrow '+(T[a.t].shot||''),a);anim(e,[{left:ax+'%',top:ay+'%'},{left:(ax+bx)/2+'%',top:(ay+by)/2-hi-i+'%'},{left:bx+'%',top:by+'%'}].map(s=>({...s,transform:`translate(-50%,-50%) rotate(${ang}rad)`})),{duration:ms,delay:i*50,fill:'both'});setTimeout(()=>e.remove(),calm.matches?0:ms+10+i*50)}
     await wait(ms+30)}
-  else{const s=`scaleX(${f})`,R=$('board').clientWidth/W*.5,dx=(b.x-a.x)*R,dy=(b.y-a.y)*R;anim(E,[{transform:`translate(0,0) ${s}`},{transform:`translate(${-dx*.3}px,${-dy*.3}px) ${s}`,offset:.35},{transform:`translate(${dx}px,${dy}px) ${s}`,offset:.65},{transform:`translate(0,0) ${s}`}],{duration:380});await wait(240)}
+  else{const s=`scaleX(${f})`,q=leap?.85:.5,dx=(b.x-a.x)*$('board').clientWidth/W*q,dy=(b.y-a.y)*$('board').clientHeight/H*q;
+    if(leap){anim(E,[{transform:`translate(0,0) ${s}`},{transform:`translate(${dx/2}px,${dy/2-45}px) ${s}`,offset:.25},{transform:`translate(${dx}px,${dy}px) ${s}`,offset:.5},{transform:`translate(${dx/2}px,${dy/2-30}px) ${s}`,offset:.75},{transform:`translate(0,0) ${s}`}],{duration:760});await wait(380)}
+    else{anim(E,[{transform:`translate(0,0) ${s}`},{transform:`translate(${-dx*.3}px,${-dy*.3}px) ${s}`,offset:.35},{transform:`translate(${dx}px,${dy}px) ${s}`,offset:.65},{transform:`translate(0,0) ${s}`}],{duration:380});await wait(240)}}
   if(g!==gen)return;
   const bang=fx('boom',b,'<svg viewBox="0 0 100 100"><path d="M50 0L60 32L92 14L70 46L100 62L66 64L68 98L46 70L18 90L30 58L0 46L34 38L22 8L44 30z" fill="#ffc146" stroke="#c3281a" stroke-width="5"/></svg>');
   anim(bang,[{opacity:1,transform:'translate(-50%,-50%) scale(.3)'},{opacity:0,transform:'translate(-50%,-50%) scale(1.3) rotate(25deg)'}],{duration:320,fill:'both'});setTimeout(()=>bang.remove(),310);
   anim(els[b.id],[{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:220});
-  const num=fx('num',b,'−'+fmt(k));anim(num,[{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-170%)',opacity:1,offset:.7},{transform:'translate(-50%,-210%)',opacity:0}],{duration:1000,fill:'both'});setTimeout(()=>num.remove(),980);
+  k=Math.min(k,b.n);const num=fx('num',b,miss?_('Мимо','Miss'):'−'+fmt(k));anim(num,[{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-170%)',opacity:1,offset:.7},{transform:'translate(-50%,-210%)',opacity:0}],{duration:1000,fill:'both'});setTimeout(()=>num.remove(),980);
   b.n-=k;drawUnits();await wait(430)}
 async function march(u,c){const path=[];for(let p=c;p&&p.p;p=p.p)path.unshift(p);const g=gen;
   for(const p of path){u.x=p.x;u.y=p.y;drawUnits();await wait(calm.matches?20:115);if(g!==gen)return}
   if(path.length)u.moved=true}
+const STOP=Symbol('stop'), foesOf=u=>army(1-u.side), near=(o,l)=>[...l].sort((a,b)=>dist(o,a)-dist(o,b))[0];
+const deep=l=>[...l].sort((a,b)=>a.side?a.y-b.y:b.y-a.y)[0], any=l=>l[Math.random()*l.length|0];
+const col=(x,l)=>`<b style="color:${x.side?'#ff8b80':'#6fdbe6'}">${nm(x.t,l)}</b>`;
+const log=(ru,en)=>{S.log.unshift([ru,en]);S.log.length=Math.min(S.log.length,30)};
+// один удар. o: id навыка, m сила, d расстояние, back ответный удар
+async function hit(u,t,o={}){const g=gen,z=SKILL[o.id],mo=mods(u,t),crit=!o.back&&chance(CRIT[u.t]||0),miss=chance(evade(u,t)),own=o.id?[o.id]:[...mo.own];
+  if(crit&&!miss)own.push(CRITID[u.t]);
+  await Promise.all([pop(u,own),pop(t,miss?[t.t==='r10'?'dodge':'dodge2']:mo.foe)]);if(g!==gen)throw STOP;
+  const k=miss?0:kills(u,t,u.n,t.n,o.d??dist(u,t),(o.m||1)*(crit?3:1));
+  await blow(u,t,k,!!o.far,miss);if(g!==gen)throw STOP;
+  if(u.t==='w11'&&!miss)t.sharp=true;
+  const p=o.back?['В ответ ','Return blow: ']:z?[z.n+': ',z.e+': ']:['',''],dead=t.n<=0;
+  log(p[0]+`${col(u,'ru')} бьют ${col(t,'ru')}${miss?', но те уклонились':` −${fmt(k)}`}${crit&&!miss?', тройной урон':''}${dead?', отряд уничтожен':''}`,p[1]+`${col(u,'en')} hit ${col(t,'en')}${miss?', but they dodge':` −${fmt(k)}`}${crit&&!miss?', triple damage':''}${dead?', squad destroyed':''}`)}
 async function strike(u,t,c){const g=gen;busy=true;S.back=null;S.aim=null;render();
   await march(u,c);if(g!==gen)return;
-  const f=forecast(u,t,u),col=(x,l)=>`<b style="color:${x.side?'#ff8b80':'#6fdbe6'}">${nm(x.t,l)}</b>`,dead=t.n<=f.k;
-  await blow(u,t,f.k);if(g!==gen)return;
-  if(t.n>0&&f.back){await blow(t,u,f.back);if(g!==gen)return}
+  try{await fight(u,t)}catch(e){if(e!==STOP)throw e;return}
   u.done=u.moved=true;
-  S.log.unshift([`${col(u,'ru')} бьют: ${col(t,'ru')} −${fmt(f.k)}${dead?', отряд уничтожен':''}${!dead&&f.back?`, в ответ −${fmt(f.back)}`:''}`,`${col(u,'en')} hit ${col(t,'en')} −${fmt(f.k)}${dead?', squad destroyed':''}${!dead&&f.back?`, return blow −${fmt(f.back)}`:''}`]);S.log.length=Math.min(S.log.length,20);
   busy=false;S.sel=null;check();render()}
+async function fight(u,t){const y=u.t,g=gen,rest=()=>foesOf(u).filter(x=>x!==t);
+  if(siege(y))u.cool=2;
+  await hit(u,t);
+  if(y==='a10'&&t.n>0)await hit(u,t,{id:'volley'});
+  if(t.n>0&&!t.cool&&can(t,u,t.t))await hit(t,u,{m:.5,back:true});
+  if(u.n<=0)return;
+  if((y==='w9'||y==='w11')&&chance(.4)){const l=foesOf(u),h=l.filter(x=>CAV.includes(x.t)),o=near(u,h.length?h:l);if(o)await hit(u,o,{id:'leap',m:HALF,d:1,far:true})}
+  if(y==='p11'&&chance(.2)){const o=any(foesOf(u).filter(x=>x.t!=='g10'));if(o)await hit(u,o,{id:'aim',m:HALF})}
+  if((y==='p9'||y==='p11')&&chance(.4)){const o=near(t,rest());if(o)await hit(u,o,{id:'pierce'})}
+  if(y==='a10'&&chance(.5)){const o=deep(rest())||foesOf(u)[0];if(o)await hit(u,o,{id:'ghost',m:.5,d:3})}
+  if(y==='c11')for(const p of[.3,.1,.03]){const o=t.n>0?t:near(t,foesOf(u));if(!o||!chance(p))break;await hit(u,o,{id:'combo'})}
+  if(CAV.includes(y)&&chance(.44)){const o=deep(rest())||foesOf(u)[0];if(!o)return;const id=y==='b11'?'rush2':'rush',how={m:HALF*(y==='b11'?1.05:1),d:3,far:true};
+    if(o.t==='g10'&&chance(.5)){await pop(u,[id]);if(g!==gen)throw STOP;await wait(250);await pop(o,['wall']);await wait(500);if(g!==gen)throw STOP;log(`${SKILL.wall.n}: ${col(o,'ru')} уклонились от прорыва`,`${SKILL.wall.e}: ${col(o,'en')} dodged the breakthrough`)}
+    else{await hit(u,o,{id,...how});
+      if(y!=='r10'&&o.n>0&&chance(.5))await hit(u,o,{id:'hail',...how});
+      if(o.t==='w11'&&o.n>0&&chance(.1))await hit(o,u,{id:'contra',m:.5,d:1,far:true})}
+    if(y==='r10')u.fury=S.round+1}}
+// «Решающий момент»: удары до первого хода
+async function opening(){const g=gen;busy=true;
+  for(const u of S.units.filter(x=>x.t==='p11')){if(u.n<=0)continue;render();say('Решающий момент: Метатели XI бьют первыми.','Decisive Moment: Throwers XI strike first.');
+    await pop(u,['moment']);let sum=0,q=[];
+    for(let i=0;i<5;i++){if(g!==gen)return;const o=any(foesOf(u).filter(x=>x.t!=='g10'));if(!o)break;const k=kills(u,o,u.n,o.n,dist(u,o),MOMENT);sum+=k;q.push(blow(u,o,k,true));await wait(170)}
+    await Promise.all(q);if(g!==gen)return;
+    log(`${SKILL.moment.n}: ${col(u,'ru')} −${fmt(sum)}`,`${SKILL.moment.e}: ${col(u,'en')} −${fmt(sum)}`);await wait(250);if(g!==gen)return}
+  busy=false;if(!check())turn()}
 function check(){if(S.phase!=='battle')return true;const a=army(0).length,b=army(1).length;if(a&&b)return false;finish(a?0:b?1:null);return true}
 const active=()=>army(S.side).filter(u=>!u.done&&(!u.moved||army(1-S.side).some(t=>spot(u,t))));
-function turn(){for(const u of S.units){u.moved=u.done=false}S.sel=S.aim=S.back=null;render();
+function turn(){for(const u of S.units){u.moved=u.done=false;if(u.side===S.side&&u.cool)u.cool--}S.sel=S.aim=S.back=null;render();
   if(isAI(S.side))return think();
   say((S.mode==='ai'?'Ваш ход.':S.side?'Ходят красные.':'Ходят синие.')+' Выберите отряд, затем клетку или врага.',(S.mode==='ai'?'Your turn.':S.side?'Red’s turn.':'Blue’s turn.')+' Pick a squad, then a square or an enemy.')}
 function next(){if(S.phase!=='battle')return;S.side=1-S.side;if(!S.side&&++S.round>30){S.round=30;const a=sum(0,'p'),b=sum(1,'p');return finish(a===b?null:a>b?0:1)}turn()}
@@ -425,6 +551,7 @@ async function think(){const g=gen,s=S.side;busy=true;render();say('Отряды
     const u=by(id);if(u.n<=0||u.done)continue;let best=null;
     for(const t of army(1-s)){const b=spot(u,t);if(b){if(b.f.k>=t.n)b.v*=1.4;if(!best||b.v>best.v)best={...b,t}}}
     if(best){await strike(u,best.t,best.c);if(g!==gen)return;busy=S.phase==='battle';if(!busy)return}
+    else if(siege(u.t)){u.done=true}
     else if(!u.moved){let go=null;const maps=army(1-s).map(t=>flood(t.x,t.y,999,()=>false));
       for(const c of reach(u)){const d=Math.min(...maps.map(m=>m.get(c.y*W+c.x)?.d??99));if(!go||d<go.d)go={c,d}}
       await march(u,go.c);if(g!==gen)return;u.done=true;drawUnits();await wait(90)}}
@@ -445,7 +572,7 @@ async function tapBattle(x,y){if(busy||isAI(S.side))return;const u=at(x,y),sel=b
     if(S.aim===u.id)return doStrike();
     S.aim=u.id;say('Нажмите на врага ещё раз, чтобы атаковать.','Tap the enemy again to attack.');return render()}
   S.aim=null;
-  if(u){S.sel=S.sel===u.id?null:u.id;const own=u.side===S.side,i=u.done?0:u.moved?1:2;if(!S.sel)say('Выберите отряд.','Pick a squad.');else say(`${T[u.t].n}: ${fmt(u.n)}.`+(own?[' Уже сражались в этом ходу.',' Могут ударить, если враг в радиусе.',' Светлые клетки: путь, красные: цели.'][i]:''),`${T[u.t].e}: ${fmt(u.n)}.`+(own?[' Already fought this turn.',' Can strike if an enemy is in range.',' Light squares: moves, red: targets.'][i]:''));return render()}
+  if(u){S.sel=S.sel===u.id?null:u.id;const own=u.side===S.side,i=u.done?0:u.moved?1:2;if(!S.sel)say('Выберите отряд.','Pick a squad.');else say(`${T[u.t].n}: ${fmt(u.n)}.`+(own?[' Уже сражались в этом ходу.',' Могут ударить, если враг в радиусе.',' Светлые клетки: путь, красные: цели.'][i]:'')+(u.cool?' Перезаряжаются, удар в следующий ход.':''),`${T[u.t].e}: ${fmt(u.n)}.`+(own?[' Already fought this turn.',' Can strike if an enemy is in range.',' Light squares: moves, red: targets.'][i]:'')+(u.cool?' Reloading, can strike next turn.':''));return render()}
   if(mine&&!sel.moved){const c=reach(sel).find(c=>c.x===x&&c.y===y);
     if(c){const g=gen,b={id:sel.id,x:sel.x,y:sel.y};busy=true;render();await march(sel,c);if(g!==gen)return;busy=false;S.back=b;
       if(!army(1-S.side).some(t=>spot(sel,t))){S.sel=null;say(...(active().length?['Отряд на месте. Выберите следующий.','Squad in place. Pick the next one.']:['Все отряды отходили. Завершайте ход.','All squads have moved. End your turn.']))}else say('Враг в радиусе: выберите цель.','Enemy in range: pick a target.');return render()}}
@@ -461,6 +588,7 @@ $('cnt').onchange=()=>{$('cnt').value=cnt();applyCnt()};
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const v=cnt()+ +b.dataset.add;$('cnt').value=Math.max(1,v===1001?1000:v);applyCnt()});
 $('max').onclick=()=>{const u=by(S.sel);$('cnt').value=Math.max(1,room(u?u.t:S.pick,u));applyCnt()};
 $('del').onclick=()=>{S.units=S.units.filter(u=>u.id!==S.sel);S.sel=null;hint();render()};
+$('site').onchange=()=>{S.site=$('site').value;props();render()};
 $('limit').onchange=()=>{S.limit=+$('limit').value;S.sel=null;for(const s of[0,1]){const f=sum(s);if(S.limit&&f>S.limit)for(const u of army(s))u.n=u.n0=Math.max(1,Math.floor(u.n*S.limit/f))}render()};
 $('rand').onclick=()=>{S.sel=null;S.side?matchArmy(1):randomArmy(0);render()};
 $('t0').onclick=()=>tab(0);$('t1').onclick=()=>tab(1);
@@ -474,7 +602,7 @@ function newGame(){gen++;reset();fresh(true);deployStart();props();hint();render
 function deployStart(){for(const[t,n,x,y]of START)S.units.push(mk(t,n,x,y,0));const f=sum(0);if(S.limit&&f>S.limit)for(const u of S.units)u.n=u.n0=Math.floor(u.n*S.limit/f);matchArmy(1)}
 $('again').onclick=newGame;
 $('mode').onchange=()=>{const m=$('mode').value;S.mode=m;newGame()};
-function boot(d){setLang();if(d&&d.units&&d.v===3){S=d;props();if(S.phase==='over'){render();showEnd()}else{hint();render();if(S.phase==='battle'){if(isAI(S.side))think();else say('Бой продолжается. Выберите отряд.','The battle goes on. Pick a squad.')}}}else{fresh();deployStart();props();hint();render()}}
+function boot(d){setLang();if(d&&d.units&&d.v===3){S=d;S.site??='field';props();if(S.phase==='over'){render();showEnd()}else{hint();render();if(S.phase==='battle'){if(isAI(S.side))think();else say('Бой продолжается. Выберите отряд.','The battle goes on. Pick a squad.')}}}else{fresh();deployStart();props();hint();render()}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
