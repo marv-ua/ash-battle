@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Битва на пепле</title>
-<meta name="claude:search" content="Пошаговая тактическая мини-игра на клетчатой карте. Игрок расставляет первобытные войска, задаёт их численность и сражается с компьютером или вторым игроком на том же экране: стороны по очереди ходят всеми отрядами. Рисованные воины и всадники на динозаврах, вулканическая равнина, скалы и лава. Интерфейс на русском и английском, язык меняется кнопкой. Turn-based strategy, tactics battle in English or Russian.">
+<meta name="claude:search" content="Пошаговая тактическая мини-игра на клетчатой карте. Игрок расставляет первобытные войска, задаёт их численность и сражается с компьютером или вторым игроком на том же экране: стороны по очереди ходят всеми отрядами. Рисованные воины и всадники на динозаврах, носороге и мамонте, вулканическая равнина, скалы и лава. Интерфейс на русском и английском, язык меняется кнопкой. Turn-based strategy, tactics battle in English or Russian.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Forum&display=swap">
 <style>
@@ -65,10 +65,12 @@ main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:16px;g
 .u.s1 svg{transform:scaleX(-1)}
 .u.done svg{opacity:.6}
 .u.dead{opacity:0;transition:opacity .4s}
-.u em{position:absolute;left:50%;bottom:-13%;transform:translateX(-50%);background:#1a0806;border-bottom:3px solid var(--c);border-radius:4px;padding:0 4px;font:800 13px/15px "Alegreya Sans","Trebuchet MS",sans-serif;color:#fff;white-space:nowrap}
+.u em{position:absolute;left:50%;bottom:-13%;transform:translateX(-50%);background:#1a0806;border-bottom:3px solid var(--c);border-radius:4px;padding:0 2px;font:800 13px/14px "Alegreya Sans","Trebuchet MS",sans-serif;color:#fff;white-space:nowrap}
 .fx{position:absolute;pointer-events:none;z-index:90;transform:translate(-50%,-50%)}
 .num{font:800 21px/1 "Alegreya Sans","Trebuchet MS",sans-serif;color:#fff;text-shadow:0 0 3px #400,0 2px 0 #8d0d08,1px 0 0 #8d0d08,-1px 0 0 #8d0d08}
 .arrow{width:26px;height:4px;background:#fff0cf;border-radius:2px;box-shadow:0 0 0 1px #351009}
+.spear{width:44px;height:5px;background:#efe4c8}
+.stone{width:20px;height:20px;border-radius:50%;background:#a39a90;box-shadow:inset -4px -4px 0 #6d655e,0 0 0 2px #351009}
 .boom{width:12%;aspect-ratio:1}
 #end{position:absolute;inset:0;z-index:100;border-radius:10px;background:#220c08eb;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center}
 #end h2{font-size:44px}
@@ -95,7 +97,8 @@ main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:16px;g
 #pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #pick button{padding:4px 4px 8px;display:grid;justify-items:center;line-height:1.1;font-size:15px;background:var(--clay);color:#260d06;align-content:end}
 #pick button[aria-pressed=true]{background:var(--hot);box-shadow:0 0 0 3px #fff}
-#pick svg{width:72px;height:72px;overflow:visible}
+#pick svg{width:58px;height:58px;margin:10px 0 4px;overflow:visible}
+@media(min-width:1000px){#pick{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stack{display:grid;gap:14px;align-content:start}
 #cnt{width:110px;height:44px;border:0;border-radius:6px;background:#fff1dd;color:#260d06;font-weight:800;font-size:19px;text-align:center}
 #stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;margin:0}
@@ -140,9 +143,11 @@ details ul{margin:0;padding-left:20px;display:grid;gap:6px}
 <ul id="log"></ul>
 <details><summary data-en="Rules">Правила</summary><ul>
 <li data-en="Sides take turns, each moving all of its squads. A squad may move and strike once. After striking it cannot move.">Стороны ходят по очереди, каждая всеми своими отрядами. Отряд может пройти и один раз ударить. После удара он ходить не может.</li>
-<li data-en="Squares per turn equal speed divided by 3: guards and warriors 3, mounted archers 4, riders 5. No diagonal moves or attacks.">Шаг в клетках равен скорости, делённой на 3: стражи и воители 3, верховые лучники 4, всадники 5. По диагонали не ходят и не бьют.</li>
+<li data-en="Squares per turn equal speed divided by 3: marauders and crushers 2; guards, warriors, throwers and archers 3; mounted archers 4; riders 5. No diagonal moves, but diagonal attacks are allowed. Range 10 covers the whole map.">Шаг в клетках равен скорости, делённой на 3: расхитители и крушители 2, стражи, воители, метатели и пешие лучники 3, верховые лучники 4, всадники 5. По диагонали не ходят, но бьют. Радиус 10 накрывает всю карту.</li>
 <li data-en="Damage grows with troop count and attack and shrinks with the target’s defense. Damage divided by health gives the losses.">Урон растёт с числом воинов и атакой, снижается защитой цели. Урон делится на здоровье: получаются потери.</li>
 <li data-en="Survivors strike back at half strength if the attacker is within their range. Archers also deal half damage at point-blank.">Выжившие отвечают в половину силы, если достают до нападающего. Стрелки вплотную тоже бьют вполовину.</li>
+<li data-en="Ranged attacks lose 10% of their damage for each square beyond the third: 50% remains at 8 squares, 30% at 10.">Дальний выстрел слабеет на 10% за каждую клетку после третьей: на 8 клетках остаётся 50% урона, на 10 – 30%.</li>
+<li data-en="Crushers can move or shoot in a turn, not both. Their stones fly over rocks.">Крушители за ход либо идут, либо стреляют. Их камни перелетают через скалы.</li>
 <li data-en="Rocks block both movement and shots. Lava cannot be crossed, but you can shoot over it.">Скалы закрывают путь и обстрел. Через лаву нельзя пройти, но можно стрелять.</li>
 <li data-en="Provision cost sets how many troops fit in an army. The survivors’ load is the winner’s loot. If both sides still stand after 30 rounds, the greater power wins.">Расход провизии определяет, сколько войск войдёт в армию. Нагрузка выживших: добыча победителя. Если через 30 раундов живы обе стороны, побеждает большая сила.</li>
 </ul></details>
@@ -150,7 +155,7 @@ details ul{margin:0;padding-left:20px;display:grid;gap:6px}
 </main>
 <script>
 {
-const $=i=>document.getElementById(i), W=8, H=11, K=.2, fmt=n=>Math.round(n).toLocaleString(L==='en'?'en-US':'ru-RU');
+const $=i=>document.getElementById(i), W=8, H=11, K=.16, fmt=n=>Math.round(n).toLocaleString(L==='en'?'en-US':'ru-RU');
 let L='ru';try{L=localStorage.getItem('ash-lang')==='en'?'en':'ru'}catch{}
 const _=(ru,en)=>L==='en'?en:ru, dec=v=>_(String(v).replace('.',','),String(v)), nm=(t,l=L)=>l==='en'?T[t].e:T[t].n;
 const short=n=>n<10000?String(n):n<1e6?(n/1000).toFixed(n<1e5?1:0).replace('.',_(',','.'))+_('к','k'):(n/1e6).toFixed(1).replace('.',_(',','.'))+_('м','M');
@@ -161,8 +166,14 @@ w9:{n:'Воители IX',e:'Warriors IX',p:9.1,a:84,d:49,h:18,s:9,l:96,r:1,f:1.
 w11:{n:'Воители XI',e:'Warriors XI',p:15,a:101,d:60,h:22,s:9,l:104,r:1,f:3.33},
 b9:{n:'Верховые лучники IX',e:'Mounted Archers IX',p:9.1,a:91,d:49,h:18,s:13,l:80,r:4,f:1.88},
 b11:{n:'Верховые лучники XI',e:'Mounted Archers XI',p:15,a:102,d:68,h:23,s:13,l:88,r:4,f:3.33},
-r10:{n:'Всадники X',e:'Riders X',p:11,a:90,d:65,h:21,s:14,l:80,r:1,f:2.08}};
-const ids=Object.keys(T), step=t=>Math.round(T[t].s/3);
+r10:{n:'Всадники X',e:'Riders X',p:11,a:90,d:65,h:21,s:14,l:80,r:1,f:2.08},
+x9:{n:'Расхитители IX',e:'Marauders IX',p:9.1,a:49,d:70,h:32,s:5,l:192,r:1,f:1.88},
+a10:{n:'Лучники X',e:'Archers X',p:11,a:65,d:49,h:15,s:8,l:96,r:5,f:2.08},
+p9:{n:'Метатели IX',e:'Throwers IX',p:9.1,a:98,d:49,h:13,s:8,l:88,r:8,f:1.88,shot:'spear'},
+p11:{n:'Метатели XI',e:'Throwers XI',p:15,a:110,d:59,h:18,s:8,l:96,r:8,f:3.33,shot:'spear'},
+c10:{n:'Крушители X',e:'Crushers X',p:11,a:164,d:73,h:26,s:7,l:136,r:10,f:2.08,shot:'stone'},
+c11:{n:'Крушители XI',e:'Crushers XI',p:15,a:180,d:85,h:29,s:7,l:144,r:10,f:3.33,shot:'stone'}};
+const ids=['g10','w9','w11','x9','r10','b9','b11','a10','p9','p11','c10','c11'], step=t=>Math.round(T[t].s/3), siege=t=>T[t].shot==='stone';
 
 /* ---------- рисунки ---------- */
 const SK='#d9925f',SH='#b06c40';
@@ -185,7 +196,48 @@ const warrior=(c,d,metal,top)=>`${axe(20,46,-28,metal)}
 <path d="M66 40L80 48L77 55L62 50z" fill="${SK}"/>
 <circle cx="52" cy="25" r="11" fill="${SK}"/><path d="M42 27Q44 44 55 43Q65 40 63 27Q55 33 42 27z" fill="#5a2413"/><circle cx="58" cy="24" r="1.8" fill="#241009" stroke="none"/>${top}
 <g transform="translate(100 0) scale(-1 1)">${axe(21,46,-24,metal)}</g>`;
+const thrower=(c,d,face,metal,spear)=>`<path d="M46 66L30 78L22 92H35L56 74z" fill="${SH}"/><path d="M54 66L62 80L60 93H74L74 76L66 62z" fill="${SK}"/>
+<path d="M44 14Q26 18 22 44L34 40L38 50L48 34z" fill="#1c1210"/>
+<path d="M38 42L20 56L25 63L44 54z" fill="${SH}"/>
+<path d="M36 39Q52 32 68 39L64 64H40z" fill="${SK}"/><path d="M40 38L62 62L55 64L37 46z" fill="${d}"/>
+<path d="M37 60H66L74 82L62 77L54 88L45 77L31 84z" fill="${c}"/><path d="M37 60H66V66H37z" fill="${d}"/>
+<circle cx="54" cy="25" r="11" fill="${SK}"/>${face}<path d="M42 24Q42 11 55 12Q67 13 66 21Q54 16 48 24L46 34z" fill="#1c1210"/><circle cx="60" cy="25" r="1.8" fill="#241009" stroke="none"/>
+${spear}`;
+const pike=(m)=>`<path d="M-34 0H34" stroke="#6b3a1e" stroke-width="5"/><path d="M32-7L56 0L32 7L38 0z" fill="${m}"/><path d="M-34 0L-44-7M-34 0L-44 7" fill="none" stroke="${m}" stroke-width="4"/>`;
 const ART={
+x9:`<path d="M12 62Q2 62 4 74" fill="none" stroke-width="5"/>
+<path d="M22 72V93H37V74zM60 74V93H73V70z" fill="#4a3a33"/>
+<path d="M10 62Q10 42 34 44Q56 28 76 46Q84 66 66 80Q36 88 18 80Q10 74 10 62z" fill="#8a7060"/><path d="M13 70Q40 84 74 66Q72 80 60 82Q34 88 18 80z" fill="#5d483d" stroke="none"/>
+<path d="M30 78V94H46V78zM52 78L50 94H65L66 74z" fill="#8a7060"/>
+<path d="M66 48Q80 44 90 58L103 68Q106 82 92 84Q74 84 66 70z" fill="#8a7060"/><path d="M90 60Q104 48 104 22Q112 50 102 68z" fill="#fff0d0"/><path d="M95 56L107 58L104 65L92 61z" fill="#2f62c9"/><path d="M82 58Q86 50 88 57z" fill="#fff0d0"/>
+<circle cx="86" cy="67" r="2.6" fill="#241009" stroke="none"/><path d="M90 79Q98 80 103 77" fill="none"/><path d="M68 50L64 42L74 47z" fill="#5d483d"/>
+<path d="M24 46Q36 40 48 40L50 66L38 72L26 66z" fill="#b8552a"/><path d="M25 56L49 54V60L26 62z" fill="#2f62c9"/>${rider(38,26,'#7a5a40',`<path d="M4 7L17 8" stroke="${SK}" stroke-width="5"/><path d="M14 20L22-18" stroke="#6b3a1e" stroke-width="4"/><path d="M14-26L32-22L29-9L16-14z" fill="#a39a90"/>`)}`,
+a10:`<path d="M46 66L42 93H53L56 70z" fill="${SH}"/><path d="M56 66L62 93H73L68 64z" fill="${SK}"/>
+<path d="M30 32L42 27L47 54L36 58z" fill="#5b2f9e"/><path d="M32 32L28 18M37 30L35 15M41 28L42 14" stroke="#fff0cf" stroke-width="3"/>
+<path d="M42 15Q36 34 42 46L52 38L50 20z" fill="#3b1c12"/>
+<path d="M42 40Q54 34 66 40L64 62H43z" fill="#b83a4a"/><path d="M42 40Q46 37 49 37L50 62H43z" fill="#0002" stroke="none"/>
+<path d="M40 60H67L73 80L58 75L50 82L36 77z" fill="#7a3fd0"/><path d="M41 58H66V64H41z" fill="#f0c04a"/>
+<circle cx="55" cy="25" r="10.5" fill="${SK}"/><path d="M44 26Q42 11 56 12Q68 13 66 22Q56 17 50 25L46 36z" fill="#3b1c12"/><circle cx="61" cy="26" r="1.8" fill="#241009" stroke="none"/>
+<path d="M62 44L84 46" stroke="${SK}" stroke-width="7"/><path d="M78 16Q106 46 79 78" fill="none" stroke-width="9"/><path d="M78 16Q106 46 79 78" fill="none" stroke="#e8b93a" stroke-width="4.5"/><path d="M78 16L62 46L79 78" fill="none" stroke="#fff3d8" stroke-width="1.6"/><path d="M60 46H98" stroke="#fff3d8" stroke-width="3"/><path d="M96 40L107 46L96 52z" fill="#ff7a1a"/>`,
+p9:thrower('#54406e','#d9772c','<path d="M46 29Q48 43 57 41Q65 38 65 29Q56 34 46 29z" fill="#2c1710"/>','#e9dfc4',`<g transform="translate(80 48) rotate(-72)">${pike('#efe4c8')}</g><path d="M64 42L82 52L79 59L61 51z" fill="${SK}"/>`),
+p11:thrower('#1f8f63','#e8d6a8','<path d="M46 22H66L65 30H46z" fill="#d8281f"/>','#4fd0b0',`<path d="M62 42L74 26L68 16L62 20L66 27L56 38z" fill="${SK}"/><g transform="translate(66 14) rotate(14)">${pike('#59d9b8')}</g>`),
+c10:`<path d="M10 56Q2 66 7 76" fill="none" stroke-width="5"/>
+<path d="M20 70V93H35V72zM56 72V93H70V68z" fill="#3e2820"/>
+<path d="M8 60Q8 36 36 36Q58 26 70 38L74 66Q66 82 36 82Q8 82 8 60z" fill="#7a4e38"/><path d="M8 62Q30 78 73 62Q70 78 56 80L50 86L44 80L36 87L29 80L20 84Q8 78 8 62z" fill="#54332a"/>
+<path d="M28 78V94H44V78zM46 78V94H61V78z" fill="#7a4e38"/>
+<path d="M54 40Q54 12 72 12Q92 14 92 40Q92 54 88 62Q86 76 98 78Q100 84 94 87Q78 88 76 66Q56 62 54 40z" fill="#7a4e38"/><path d="M62 16Q72 2 84 15Q74 12 62 16z" fill="#54332a"/>
+<path d="M58 28L91 26L92 35L56 38z" fill="#33211c"/><circle cx="77" cy="21" r="4.5" fill="none" stroke="#e0b13c" stroke-width="3"/><circle cx="83" cy="43" r="2.6" fill="#241009" stroke="none"/>
+<path d="M54 38Q46 48 57 58Q66 56 64 42z" fill="#54332a"/>
+<path d="M76 56Q84 80 104 66Q113 54 106 38Q106 54 97 59Q88 62 84 52z" fill="#fff3da"/><path d="M106 38Q111 46 109 54L103 52Q106 46 106 38z" fill="#e08a3a"/>
+<path d="M22 40Q34 34 46 35L48 58L34 62L22 58z" fill="#c98d35"/>${rider(34,20,'#c98d35',`<path d="M4 7L14-6" stroke="${SK}" stroke-width="5"/><path d="M8-9L15-17L23-13L22-5L13-3z" fill="#a39a90"/>`)}`,
+c11:`<path d="M24 56Q4 60 0 36Q-8 76 30 78z" fill="#8f9a62"/>
+<path d="M28 72V93H41V74zM60 72V93H72V68z" fill="#5c653c"/>
+<path d="M16 62Q18 42 44 42Q62 42 70 30Q76 16 72 4L88 2Q98 34 82 60Q72 82 42 82Q16 80 16 62z" fill="#8f9a62"/><path d="M80 14Q86 42 70 64Q50 78 20 72Q28 82 44 82Q72 80 82 60Q94 38 88 12z" fill="#d8d3a0" stroke="none"/>
+<path d="M22 50L26 62M31 45L34 56M78 26L70 28M80 38L70 38" fill="none" stroke="#5c653c" stroke-width="4"/>
+<path d="M34 78V94H50V78zM50 78V94H64V76z" fill="#8f9a62"/>
+<path d="M70 8Q66-8 80-10Q90-10 104-2L105 6L88 10Q78 14 70 8z" fill="#8f9a62"/><path d="M88 5L105 3" fill="none"/><circle cx="85" cy="-2" r="2.6" fill="#241009" stroke="none"/>
+<path d="M64 60Q72 56 80 58L78 66Q70 70 63 68z" fill="#b52a22"/><path d="M70 66Q88 82 98 58Q100 84 76 80z" fill="#fff3da"/>
+<path d="M32 46Q44 40 56 42L56 64L44 70L32 64z" fill="#a8201c"/>${rider(43,24,'#a8201c',`<path d="M4 7L-12-6" stroke="${SK}" stroke-width="5"/><path d="M-12-6Q-24-6-30-20" fill="none" stroke="#fff0cf" stroke-width="2.5"/><circle cx="-31" cy="-22" r="7" fill="#a39a90"/>`)}`,
 g10:`<path d="M36 40Q12 58 18 88L44 78z" fill="#9c2620"/>
 <path d="M24 46L12 12" stroke="#6b3a1e" stroke-width="6"/><path d="M4 4L20 0L26 14L10 20z" fill="#8d8078"/><path d="M4 4L20 0L22 5L7 9z" fill="#c4b8aa" stroke="none"/>
 <path d="M38 40L22 36L20 44L36 52z" fill="${SH}"/>
@@ -215,14 +267,14 @@ $('ground').innerHTML=`<defs><linearGradient id="gg" x1="0" y1="0" x2=".5" y2="1
 /* ---------- состояние ---------- */
 let S, busy=false, gen=0, els={};
 const DEF={rock:[[2,4],[5,6],[0,5],[7,5]],lava:[[5,3],[2,7]]};
-const START=[['g10',2500,2,8],['w11',1100,5,8],['r10',2200,6,8],['b9',2000,3,10],['b11',1200,5,10],['w9',1900,3,8]];
+const START=[['g10',2000,2,8],['x9',1800,3,8],['w11',800,5,8],['r10',1900,7,8],['p9',1300,1,9],['b11',700,6,9],['a10',1000,4,9],['c10',1600,3,10]];
 const mk=(t,n,x,y,side)=>({id:'u'+(S.nid++),t,n,n0:n,x,y,side,moved:false,done:false});
-const fresh=(keep)=>{const o=S;S={phase:'setup',mode:keep?o.mode:'ai',limit:keep?o.limit:25000,obs:keep?o.obs:DEF,units:[],nid:1,side:0,turn:0,round:1,pick:'g10',sel:null,aim:null,back:null,auto:false,log:[],start:null,win:null}};
+const fresh=(keep)=>{const o=S;S={v:2,phase:'setup',mode:keep?o.mode:'ai',limit:keep?o.limit:25000,obs:keep?o.obs:DEF,units:[],nid:1,side:0,turn:0,round:1,pick:'g10',sel:null,aim:null,back:null,auto:false,log:[],start:null,win:null}};
 const at=(x,y)=>S.units.find(u=>u.n>0&&u.x===x&&u.y===y);
 const by=id=>S.units.find(u=>u.id===id);
 const has=(l,x,y)=>l.some(c=>c[0]===x&&c[1]===y);
 const wall=(x,y)=>x<0||y<0||x>=W||y>=H||has(S.obs.rock,x,y)||has(S.obs.lava,x,y);
-const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 const army=s=>S.units.filter(u=>u.side===s&&u.n>0);
 const sum=(s,k)=>army(s).reduce((v,u)=>v+u.n*(k?T[u.t][k]:1),0);
 const NAME=()=>S.mode==='ai'?[_('Вы','You'),_('Компьютер','Computer')]:[_('Синие','Blue'),_('Красные','Red')];
@@ -233,18 +285,18 @@ function flood(x,y,max,block){const m=new Map([[y*W+x,{x,y,d:0,p:null}]]),q=[m.g
 const reach=u=>[...flood(u.x,u.y,u.moved?0:step(u.t),(x,y)=>{const o=at(x,y);return o&&o.side!==u.side}).values()].filter(c=>{const o=at(c.x,c.y);return !o||o===u});
 function sees(a,b){if(a.y>b.y||(a.y===b.y&&a.x>b.x))[a,b]=[b,a];const n=Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))*4;
   for(let i=1;i<n;i++){const x=Math.round(a.x+(b.x-a.x)*i/n),y=Math.round(a.y+(b.y-a.y)*i/n);if(has(S.obs.rock,x,y))return false}return true}
-const can=(c,t,r)=>dist(c,t)<=r&&sees(c,t);
-function kills(a,b,n,cap,d,m){const A=T[a],B=T[b],near=A.r>1&&d===1?.5:1;return n<=0?0:Math.min(cap,Math.max(1,Math.round(n*A.a*A.a/(A.a+B.d)*K*near*m/B.h)))}
-function forecast(u,t,c){const d=dist(c,t),k=kills(u.t,t.t,u.n,t.n,d,1),left=t.n-k;return{k,back:d<=T[t.t].r?kills(t.t,u.t,left,u.n,d,.5):0}}
-function spot(u,t){let best=null;for(const c of reach(u)){if(!can(c,t,T[u.t].r))continue;const f=forecast(u,t,c),v=f.k*T[t.t].p-.8*f.back*T[u.t].p-c.d*.01;if(!best||v>best.v)best={c,f,v}}return best}
+const can=(c,t,k)=>dist(c,t)<=T[k].r&&(siege(k)||sees(c,t));
+function kills(a,b,n,cap,d,m){const A=T[a],B=T[b],near=A.r>1&&d===1?.5:d>3?1.3-d*.1:1;return n<=0?0:Math.min(cap,Math.max(1,Math.round(n*A.a*A.a/(A.a+B.d)*K*near*m/B.h)))}
+function forecast(u,t,c){const d=dist(c,t),k=kills(u.t,t.t,u.n,t.n,d,1),left=t.n-k;return{k,back:can(t,c,t.t)?kills(t.t,u.t,left,u.n,d,.5):0}}
+function spot(u,t){let best=null;for(const c of siege(u.t)?(u.moved?[]:[{x:u.x,y:u.y,d:0,p:null}]):reach(u)){if(!can(c,t,u.t))continue;const f=forecast(u,t,c),v=f.k*T[t.t].p-.8*f.back*T[u.t].p-c.d*.01;if(!best||v>best.v)best={c,f,v}}return best}
 
 /* ---------- отрисовка ---------- */
-const pos=(e,o)=>{e.style.left=o.x*12.5+'%';e.style.top=o.y*100/H+'%'};
+const pos=(e,o)=>{e.style.left=o.x*100/W+'%';e.style.top=o.y*100/H+'%'};
 $('cells').innerHTML=Array.from({length:W*H},(_,i)=>`<button data-i="${i}"></button>`).join('');
 const cellEls=[...$('cells').children];
 cellEls.forEach((e,i)=>e.onclick=()=>tap(i%W,i/W|0));
 const picks=()=>$('pick').innerHTML=ids.map(t=>`<button data-t="${t}">${svg(t)}<span>${nm(t)}</span></button>`).join('');
-function props(){$('props').innerHTML=[...S.obs.rock.map(c=>[c,ROCK]),...S.obs.lava.map(c=>[c,LAVA])].map(([c,s])=>`<div class="prop" style="left:${c[0]*12.5}%;top:${c[1]*100/H}%;z-index:${s===ROCK?c[1]*2:0}">${s}</div>`).join('')}
+function props(){$('props').innerHTML=[...S.obs.rock.map(c=>[c,ROCK]),...S.obs.lava.map(c=>[c,LAVA])].map(([c,s])=>`<div class="prop" style="left:${c[0]*100/W}%;top:${c[1]*100/H}%;z-index:${s===ROCK?c[1]*2:0}">${s}</div>`).join('')}
 function drawUnits(){const live=new Set;
   for(const u of S.units){live.add(u.id);let e=els[u.id];
     if(!e){if(u.n<=0)continue;e=els[u.id]=document.createElement('div');e.style.setProperty('--c',`var(--p${u.side})`);e.innerHTML=`<i></i>${svg(u.t)}`;e.tag=document.createElement('div');e.tag.style.setProperty('--c',`var(--p${u.side})`);e.tag.innerHTML='<em></em>';$('units').append(e,e.tag)}
@@ -257,9 +309,9 @@ function render(){
   if(mine)for(const t of army(1-S.side))if(spot(sel,t))tg.add(t.y*W+t.x);
   const mvs=new Set(mv.map(c=>c.y*W+c.x)),aim=by(S.aim);
   cellEls.forEach((e,i)=>{const x=i%W,y=i/W|0,u=at(x,y),c=[];if((x+y)%2)c.push('odd');
-    if(set&&!wall(x,y)&&(S.side?y<3:y>7))c.push('zone'+S.side);
+    if(set&&!wall(x,y)&&(S.side?y<3:y>H-4))c.push('zone'+S.side);
     if(mvs.has(i))c.push('mv');
-    if(sel&&!set&&T[sel.t].r>1&&!wall(x,y)&&dist(sel,{x,y})&&can(sel,{x,y},T[sel.t].r))c.push('rng');
+    if(sel&&!set&&T[sel.t].r>1&&!wall(x,y)&&dist(sel,{x,y})&&can(sel,{x,y},sel.t))c.push('rng');
     if(tg.has(i))c.push('hit');if(sel&&u===sel)c.push('sel');if(aim&&u===aim)c.push('aim');
     e.className=c.join(' ');
     e.ariaLabel=_(`Ряд ${y+1}, клетка ${x+1}`,`Row ${y+1}, square ${x+1}`)+(u?`: ${nm(u.t)}, ${u.n}, ${NAME()[u.side]}`:has(S.obs.rock,x,y)?_(': скала',': rock'):has(S.obs.lava,x,y)?_(': лава',': lava'):'')});
@@ -284,7 +336,7 @@ function render(){
     $('fore').hidden=!(mine&&aim);
     if(mine&&aim){const b=spot(sel,aim);if(b)$('foretxt').textContent=`${nm(sel.t)} → ${nm(aim.t)}. `+_(`Враг потеряет ${fmt(b.f.k)} из ${fmt(aim.n)}, `,`The enemy will lose ${fmt(b.f.k)} of ${fmt(aim.n)} and `)+(b.f.back?_(`ответ унесёт ${fmt(b.f.back)} ваших.`,`kill ${fmt(b.f.back)} of yours in return.`):_('ответить не сможет.','cannot strike back.'))}
   }
-  const u=sel,t=u?u.t:S.pick,q=T[t],R=[[_('Сила','Power'),q.p],[_('Атака','Attack'),q.a],[_('Защита','Defense'),q.d],[_('Здоровье','Health'),q.h],[_('Скорость','Speed'),q.s,_(`шаг ${step(t)} кл.`,`${step(t)} squares`)],[_('Нагрузка','Load'),q.l],[_('Радиус','Range'),q.r,q.r>1?_('дальний бой','ranged'):_('вплотную','melee')],[_('Провизия','Provisions'),q.f]];
+  const u=sel,t=u?u.t:S.pick,q=T[t],R=[[_('Сила','Power'),q.p],[_('Атака','Attack'),q.a],[_('Защита','Defense'),q.d],[_('Здоровье','Health'),q.h],[_('Скорость','Speed'),q.s,_(`шаг ${step(t)} кл.`,`${step(t)} squares`)],[_('Нагрузка','Load'),q.l],[_('Радиус','Range'),q.r,siege(t)?_('только стоя','if not moved'):q.r>1?_('дальний бой','ranged'):_('вплотную','melee')],[_('Провизия','Provisions'),q.f]];
   $('stats').innerHTML=R.map(r=>`<div><dt>${r[0]}</dt><dd>${dec(r[1])}${r[2]?`<small>${r[2]}</small>`:''}</dd></div>`).join('');
   $('log').innerHTML=S.log.slice(0,5).map(l=>`<li>${typeof l==='string'?l:_(...l)}</li>`).join('');
 }
@@ -302,7 +354,8 @@ const hint=()=>say(`Выберите войска и число, затем на
 function applyCnt(){const u=by(S.sel);if(u&&S.phase==='setup'){const r=Math.min(cnt(),room(u.t,u));u.n=u.n0=Math.max(1,r);if(r<cnt()){say(`Провизии хватает только на ${fmt(r)}.`,`Provisions only cover ${fmt(r)}.`)}render()}}
 function randomArmy(side){
   S.units=S.units.filter(u=>u.side!==side);
-  const ranged=['b9','b11'],pool=['g10',ids[1+Math.random()*2|0],'r10',ranged[Math.random()*2|0],ids[Math.random()*6|0],ids[Math.random()*6|0]];
+  const any=l=>l[Math.random()*l.length|0];
+  const pool=['g10',any(['w9','w11','x9']),any(['r10','w11','x9']),any(['b9','b11']),any(['a10','p9','p11']),any(['c10','c11','p9']),any(ids)];
   const w=pool.map(()=>1+Math.random()*.8),tot=w.reduce((a,b)=>a+b),lim=S.limit||Math.max(25000,sum(1-side,'f'));
   pool.forEach((t,i)=>{const back=T[t].r>1,r=back?(Math.random()<.7?0:1):(Math.random()<.5?2:1),y=side?r:H-1-r;let x,k=0;
     do x=Math.random()*W|0;while(at(x,y)&&++k<60);
@@ -312,7 +365,7 @@ function toss(){const mid=[];for(let y=3;y<=5;y++)for(let x=0;x<W;x++)if(y<5||x<
     if(flood(0,0,999,()=>false).size===W*H-8)return}S.obs=DEF}
 function tapSetup(x,y){const u=at(x,y),sel=by(S.sel);
   if(u&&u.side===S.side){S.sel=S.sel===u.id?null:u.id;if(S.sel){$('cnt').value=u.n;say(`${T[u.t].n}: измените число или нажмите свободную клетку, чтобы переставить.`,`${T[u.t].e}: change the number, or tap a free square to move them.`)}else hint();return render()}
-  if(wall(x,y)||u||!(S.side?y<3:y>7))return say('Ставить войска можно только в своей зоне.','You can only place troops in your own zone.');
+  if(wall(x,y)||u||!(S.side?y<3:y>H-4))return say('Ставить войска можно только в своей зоне.','You can only place troops in your own zone.');
   if(sel){sel.x=x;sel.y=y;S.sel=null;hint();return render()}
   const r=room(S.pick);if(r<1)return say('Провизия закончилась. Уменьшите или уберите другой отряд.','Out of provisions. Shrink or remove another squad.');
   const n=Math.min(cnt(),r);S.units.push(mk(S.pick,n,x,y,S.side));say(...(n<cnt()?[`Провизии хватило на ${fmt(n)}.`,`Provisions covered ${fmt(n)}.`]:[`${T[S.pick].n}: ${fmt(n)} на позиции.`,`${T[S.pick].e}: ${fmt(n)} in position.`]));render()}
@@ -326,13 +379,14 @@ function battle(){S.phase='battle';S.side=0;S.round=1;S.log=[];S.win=null;S.auto
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const wait=ms=>new Promise(r=>setTimeout(r,S.auto?ms*.6:ms));
 const anim=(e,k,o)=>{if(!calm.matches&&e)return e.animate(k,o)};
-const mid=u=>[(u.x+.5)*12.5,(u.y+.35)*100/H];
+const mid=u=>[(u.x+.5)*100/W,(u.y+.35)*100/H];
 function fx(cls,u,html=''){const e=document.createElement('div');e.className='fx '+cls;const[a,b]=mid(u);e.style.left=a+'%';e.style.top=b+'%';e.innerHTML=html;$('board').append(e);return e}
 async function blow(a,b,k){
   const E=els[a.id]?.querySelector('svg'),d=dist(a,b),f=a.side?-1:1,g=gen;
   if(T[a.t].r>1&&d>1){const[ax,ay]=mid(a),[bx,by]=mid(b),R=$('board').getBoundingClientRect(),ang=Math.atan2((by-ay)*R.height,(bx-ax)*R.width);
-    for(let i=0;i<4;i++){const e=fx('arrow',a);anim(e,[{left:ax+'%',top:ay+'%'},{left:(ax+bx)/2+'%',top:(ay+by)/2-5-i+'%'},{left:bx+'%',top:by+'%'}].map(s=>({...s,transform:`translate(-50%,-50%) rotate(${ang}rad)`})),{duration:330,delay:i*50,fill:'both'});setTimeout(()=>e.remove(),calm.matches?0:340+i*50)}
-    await wait(360)}
+    const st=siege(a.t),hi=st?16:5,ms=st?480:330;
+    for(let i=0;i<(st?2:4);i++){const e=fx('arrow '+(T[a.t].shot||''),a);anim(e,[{left:ax+'%',top:ay+'%'},{left:(ax+bx)/2+'%',top:(ay+by)/2-hi-i+'%'},{left:bx+'%',top:by+'%'}].map(s=>({...s,transform:`translate(-50%,-50%) rotate(${ang}rad)`})),{duration:ms,delay:i*50,fill:'both'});setTimeout(()=>e.remove(),calm.matches?0:ms+10+i*50)}
+    await wait(ms+30)}
   else{const s=`scaleX(${f})`,R=$('board').clientWidth/W*.5,dx=(b.x-a.x)*R,dy=(b.y-a.y)*R;anim(E,[{transform:`translate(0,0) ${s}`},{transform:`translate(${-dx*.3}px,${-dy*.3}px) ${s}`,offset:.35},{transform:`translate(${dx}px,${dy}px) ${s}`,offset:.65},{transform:`translate(0,0) ${s}`}],{duration:380});await wait(240)}
   if(g!==gen)return;
   const bang=fx('boom',b,'<svg viewBox="0 0 100 100"><path d="M50 0L60 32L92 14L70 46L100 62L66 64L68 98L46 70L18 90L30 58L0 46L34 38L22 8L44 30z" fill="#ffc146" stroke="#c3281a" stroke-width="5"/></svg>');
@@ -412,7 +466,7 @@ function newGame(){gen++;reset();fresh(true);deployStart();props();hint();render
 function deployStart(){for(const[t,n,x,y]of START)S.units.push(mk(t,n,x,y,0));const f=sum(0,'f');if(S.limit&&f>S.limit)for(const u of S.units)u.n=u.n0=Math.floor(u.n*S.limit/f)}
 $('again').onclick=newGame;
 $('mode').onchange=()=>{const m=$('mode').value;S.mode=m;newGame()};
-function boot(d){setLang();if(d&&d.units){S=d;props();if(S.phase==='over'){render();showEnd()}else{hint();render();if(S.phase==='battle'){if(isAI(S.side))think();else say('Бой продолжается. Выберите отряд.','The battle goes on. Pick a squad.')}}}else{fresh();deployStart();props();hint();render()}}
+function boot(d){setLang();if(d&&d.units&&d.v===2){S=d;props();if(S.phase==='over'){render();showEnd()}else{hint();render();if(S.phase==='battle'){if(isAI(S.side))think();else say('Бой продолжается. Выберите отряд.','The battle goes on. Pick a squad.')}}}else{fresh();deployStart();props();hint();render()}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
