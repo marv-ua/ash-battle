@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Битва на пепле</title>
-<meta name="claude:search" content="Пошаговая тактическая мини-игра на клетчатой карте. Игрок расставляет первобытные войска, задаёт их численность и сражается с компьютером или вторым игроком на том же экране: стороны по очереди ходят всеми отрядами. Рисованные воины и всадники на динозаврах, носороге и мамонте, вулканическая равнина, скалы и лава. Интерфейс на русском и английском, язык меняется кнопкой. Turn-based strategy, tactics battle in English or Russian.">
+<meta name="claude:search" content="Пошаговая тактическая мини-игра на клетчатой карте. Игрок расставляет первобытные войска обеих сторон, задаёт их численность и сражается с компьютером или вторым игроком на том же экране: стороны по очереди ходят всеми отрядами. Рисованные воины и всадники на динозаврах, носороге и мамонте, вулканическая равнина, скалы и лава. Интерфейс на русском и английском, язык меняется кнопкой. Turn-based strategy, tactics battle in English or Russian.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Forum&display=swap">
 <style>
@@ -94,6 +94,10 @@ main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:16px;g
 </section>
 
 <style>
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--deep);padding:4px;border-radius:8px}
+#tabs button{background:none;color:var(--soft)}
+#t0[aria-pressed=true]{background:var(--p0);color:#062226}
+#t1[aria-pressed=true]{background:var(--p1);color:#2a0503}
 #pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #pick button{padding:4px 4px 8px;display:grid;justify-items:center;line-height:1.1;font-size:15px;background:var(--clay);color:#260d06;align-content:end}
 #pick button[aria-pressed=true]{background:var(--hot);box-shadow:0 0 0 3px #fff}
@@ -120,18 +124,19 @@ details ul{margin:0;padding-left:20px;display:grid;gap:6px}
 <section class="stack">
 <h2 id="ptitle"></h2>
 <div id="setup" class="stack">
+<div id="tabs" role="group" aria-label="Чья армия" data-aria="Whose army"><button id="t0"></button><button id="t1"></button></div>
 <div id="pick"></div>
 <div class="row">
 <label for="cnt" data-en="Troops">Воинов</label>
-<button data-add="-500" aria-label="Меньше на 500" data-aria="500 fewer">−500</button>
-<input id="cnt" type="number" inputmode="numeric" min="1" max="999999" value="1500">
-<button data-add="500" aria-label="Больше на 500" data-aria="500 more">+500</button>
-<button id="max" data-en="Use all provisions">На всю провизию</button>
+<button data-add="-1000" aria-label="Меньше на 1000" data-aria="1,000 fewer">−1000</button>
+<input id="cnt" type="number" inputmode="numeric" min="1" max="100000" value="10000">
+<button data-add="1000" aria-label="Больше на 1000" data-aria="1,000 more">+1000</button>
+<button id="max" data-en="Fill to limit">До лимита</button>
 <button id="del" hidden data-en="Remove squad">Убрать отряд</button>
 </div>
 <div>
 <div class="row" style="justify-content:space-between"><span id="foodtxt"></span>
-<select id="limit" aria-label="Лимит провизии" data-aria="Provision limit"><option value="10000" data-en="Limit 10,000">Лимит 10 000</option><option value="25000" data-en="Limit 25,000">Лимит 25 000</option><option value="100000" data-en="Limit 100,000">Лимит 100 000</option><option value="0" data-en="No limit">Без лимита</option></select></div>
+<select id="limit" aria-label="Лимит войск" data-aria="Troop limit"><option value="10000" data-en="Limit 10,000">Лимит 10 000</option><option value="25000" data-en="Limit 25,000">Лимит 25 000</option><option value="50000" data-en="Limit 50,000">Лимит 50 000</option><option value="100000" data-en="Limit 100,000">Лимит 100 000</option></select></div>
 <div class="food" style="margin-top:8px"><div id="foodbar"></div></div>
 </div>
 <div class="row"><button id="ready" class="go">В бой</button><button id="rand" data-en="Random army">Случайная армия</button><button id="clear" data-en="Clear">Очистить</button><button id="map" data-en="New map">Другая карта</button></div>
@@ -149,7 +154,7 @@ details ul{margin:0;padding-left:20px;display:grid;gap:6px}
 <li data-en="Ranged attacks lose 10% of their damage for each square beyond the third: 50% remains at 8 squares, 30% at 10.">Дальний выстрел слабеет на 10% за каждую клетку после третьей: на 8 клетках остаётся 50% урона, на 10 – 30%.</li>
 <li data-en="Crushers can move or shoot in a turn, not both. Their stones fly over rocks.">Крушители за ход либо идут, либо стреляют. Их камни перелетают через скалы.</li>
 <li data-en="Rocks block both movement and shots. Lava cannot be crossed, but you can shoot over it.">Скалы закрывают путь и обстрел. Через лаву нельзя пройти, но можно стрелять.</li>
-<li data-en="Provision cost sets how many troops fit in an army. The survivors’ load is the winner’s loot. If both sides still stand after 30 rounds, the greater power wins.">Расход провизии определяет, сколько войск войдёт в армию. Нагрузка выживших: добыча победителя. Если через 30 раундов живы обе стороны, побеждает большая сила.</li>
+<li data-en="An army holds up to 100,000 troops. Provision use shows the army’s upkeep. The survivors’ load is the winner’s loot. If both sides still stand after 30 rounds, the greater power wins.">В армии может быть до 100 000 воинов. Провизия показывает расход на содержание армии. Нагрузка выживших: добыча победителя. Если через 30 раундов живы обе стороны, побеждает большая сила.</li>
 </ul></details>
 </section>
 </main>
@@ -267,9 +272,9 @@ $('ground').innerHTML=`<defs><linearGradient id="gg" x1="0" y1="0" x2=".5" y2="1
 /* ---------- состояние ---------- */
 let S, busy=false, gen=0, els={};
 const DEF={rock:[[2,4],[5,6],[0,5],[7,5]],lava:[[5,3],[2,7]]};
-const START=[['g10',2000,2,8],['x9',1800,3,8],['w11',800,5,8],['r10',1900,7,8],['p9',1300,1,9],['b11',700,6,9],['a10',1000,4,9],['c10',1600,3,10]];
+const START=[['g10',16000,2,8],['x9',14000,3,8],['w11',9000,5,8],['r10',14000,7,8],['p9',11000,1,9],['b11',8000,6,9],['a10',10000,4,9],['c10',12000,3,10]];
 const mk=(t,n,x,y,side)=>({id:'u'+(S.nid++),t,n,n0:n,x,y,side,moved:false,done:false});
-const fresh=(keep)=>{const o=S;S={v:2,phase:'setup',mode:keep?o.mode:'ai',limit:keep?o.limit:25000,obs:keep?o.obs:DEF,units:[],nid:1,side:0,turn:0,round:1,pick:'g10',sel:null,aim:null,back:null,auto:false,log:[],start:null,win:null}};
+const fresh=(keep)=>{const o=S;S={v:3,phase:'setup',mode:keep?o.mode:'ai',limit:keep?o.limit:100000,obs:keep?o.obs:DEF,units:[],nid:1,side:0,turn:0,round:1,pick:'g10',sel:null,aim:null,back:null,auto:false,log:[],start:null,win:null}};
 const at=(x,y)=>S.units.find(u=>u.n>0&&u.x===x&&u.y===y);
 const by=id=>S.units.find(u=>u.id===id);
 const has=(l,x,y)=>l.some(c=>c[0]===x&&c[1]===y);
@@ -321,15 +326,16 @@ function render(){
   $('tug').style.width=P[0]+P[1]?P[0]/(P[0]+P[1])*100+'%':'50%';
   $('round').textContent=set?_('Расстановка','Setup'):_('Раунд ','Round ')+S.round;
   $('setup').hidden=!set;$('fight').hidden=S.phase!=='battle';
-  $('ptitle').textContent=set?(S.mode==='ai'?_('Соберите армию','Build your army'):N[S.side]+_(': расстановка',': setup')):S.phase==='over'?_('Бой окончен','Battle over'):S.mode==='ai'?(S.side?_('Ход компьютера','Computer’s turn'):_('Ваш ход','Your turn')):_(`Ходят ${N[S.side].toLowerCase()}`,`${N[S.side]}’s turn`);
+  $('ptitle').textContent=set?(S.mode==='ai'?(S.side?_('Армия противника','Enemy army'):_('Соберите армию','Build your army')):N[S.side]+_(': расстановка',': setup')):S.phase==='over'?_('Бой окончен','Battle over'):S.mode==='ai'?(S.side?_('Ход компьютера','Computer’s turn'):_('Ваш ход','Your turn')):_(`Ходят ${N[S.side].toLowerCase()}`,`${N[S.side]}’s turn`);
   $('mode').value=S.mode;
   $('fore').hidden=true;
   if(set){
     document.querySelectorAll('#pick button').forEach(b=>b.ariaPressed=String(b.dataset.t===(sel?sel.t:S.pick)));
-    const f=sum(S.side,'f');$('foodtxt').textContent=_('Провизия ','Provisions ')+fmt(f)+(S.limit?_(' из ',' of ')+fmt(S.limit):'');
+    const f=sum(S.side);$('foodtxt').textContent=_('Войска ','Troops ')+fmt(f)+_(' из ',' of ')+fmt(S.limit)+_(', провизия ',', provisions ')+fmt(sum(S.side,'f'));
     $('foodbar').style.width=S.limit?Math.min(100,f/S.limit*100)+'%':'0';
     $('limit').value=S.limit;$('del').hidden=!sel;$('max').hidden=!S.limit;
-    $('ready').textContent=S.mode==='two'&&!S.side?_('Готово, очередь красных','Done, Red’s turn'):_('В бой','To battle');$('ready').disabled=!army(S.side).length;
+    $('ready').textContent=_('В бой','To battle');$('ready').disabled=!army(0).length||!army(1).length;
+    for(const i of[0,1]){$('t'+i).textContent=S.mode==='ai'?(i?_('Противник','Enemy'):_('Моя армия','My army')):N[i];$('t'+i).ariaPressed=String(S.side===i)}
   }else{
     const ai=isAI(S.side);$('endturn').disabled=busy||ai;$('undo').disabled=busy||ai||!S.back;
     $('auto').ariaPressed=String(S.auto);$('auto').textContent=S.auto?_('Остановить автобой','Stop auto-battle'):_('Автобой','Auto-battle');
@@ -348,30 +354,31 @@ function setLang(){document.documentElement.lang=L;
   $('lang').textContent=_('English','Русский');$('lang').lang=_('en','ru');document.title=_('Битва на пепле','Battle on the Ashes');picks()}
 
 /* ---------- расстановка ---------- */
-const cnt=()=>Math.max(1,Math.min(999999,Math.round(+$('cnt').value)||1));
-const room=(t,not)=>S.limit?Math.max(0,Math.floor((S.limit-army(S.side).reduce((v,u)=>v+(u===not?0:u.n*T[u.t].f),0))/T[t].f)):999999;
+const cnt=()=>Math.max(1,Math.min(100000,Math.round(+$('cnt').value)||1));
+const room=(t,not)=>Math.max(0,S.limit-army(S.side).reduce((v,u)=>v+(u===not?0:u.n),0));
 const hint=()=>say(`Выберите войска и число, затем нажмите клетку в ${S.side?'красной':'синей'} зоне. Нажмите на отряд, чтобы изменить его.`,`Pick a troop type and number, then tap a square in the ${S.side?'red':'blue'} zone. Tap a squad to change it.`);
-function applyCnt(){const u=by(S.sel);if(u&&S.phase==='setup'){const r=Math.min(cnt(),room(u.t,u));u.n=u.n0=Math.max(1,r);if(r<cnt()){say(`Провизии хватает только на ${fmt(r)}.`,`Provisions only cover ${fmt(r)}.`)}render()}}
+function applyCnt(){const u=by(S.sel);if(u&&S.phase==='setup'){const r=Math.min(cnt(),room(u.t,u));u.n=u.n0=Math.max(1,r);if(r<cnt()){say(`В лимит помещается только ${fmt(r)}.`,`Only ${fmt(r)} fit within the limit.`)}render()}}
 function randomArmy(side){
   S.units=S.units.filter(u=>u.side!==side);
   const any=l=>l[Math.random()*l.length|0];
   const pool=['g10',any(['w9','w11','x9']),any(['r10','w11','x9']),any(['b9','b11']),any(['a10','p9','p11']),any(['c10','c11','p9']),any(ids)];
-  const w=pool.map(()=>1+Math.random()*.8),tot=w.reduce((a,b)=>a+b),lim=S.limit||Math.max(25000,sum(1-side,'f'));
+  const w=pool.map(()=>1+Math.random()*.8),tot=w.reduce((a,b)=>a+b),lim=S.limit;
   pool.forEach((t,i)=>{const back=T[t].r>1,r=back?(Math.random()<.7?0:1):(Math.random()<.5?2:1),y=side?r:H-1-r;let x,k=0;
     do x=Math.random()*W|0;while(at(x,y)&&++k<60);
-    if(!at(x,y))S.units.push(mk(t,Math.max(1,Math.floor(lim*w[i]/tot/T[t].f/10)*10),x,y,side))})}
+    if(!at(x,y))S.units.push(mk(t,Math.max(1,Math.floor(lim*w[i]/tot/10)*10),x,y,side))})}
+function matchArmy(side){const P=sum(1-side,'p');if(!P)return randomArmy(side);let best=null;for(let k=0;k<30;k++){randomArmy(side);const d=Math.abs(sum(side,'p')-P);if(!best||d<best.d)best={d,u:S.units}}S.units=best.u}
+function tab(i){S.side=i;S.sel=null;hint();render()}
 function toss(){const mid=[];for(let y=3;y<=5;y++)for(let x=0;x<W;x++)if(y<5||x<4)mid.push([x,y]);
   for(let k=0;k<50;k++){mid.sort(()=>Math.random()-.5);const o={rock:[],lava:[]};mid.slice(0,4).forEach((c,i)=>o[i<2?'rock':i<3||Math.random()<.5?'lava':'rock'].push(c,[W-1-c[0],H-1-c[1]]));S.obs=o;
     if(flood(0,0,999,()=>false).size===W*H-8)return}S.obs=DEF}
 function tapSetup(x,y){const u=at(x,y),sel=by(S.sel);
+  if(u&&!sel)S.side=u.side;
   if(u&&u.side===S.side){S.sel=S.sel===u.id?null:u.id;if(S.sel){$('cnt').value=u.n;say(`${T[u.t].n}: измените число или нажмите свободную клетку, чтобы переставить.`,`${T[u.t].e}: change the number, or tap a free square to move them.`)}else hint();return render()}
-  if(wall(x,y)||u||!(S.side?y<3:y>H-4))return say('Ставить войска можно только в своей зоне.','You can only place troops in your own zone.');
+  if(wall(x,y)||u||!(S.side?y<3:y>H-4))return say('Ставьте войска на свободные клетки цветной зоны. Сменить армию можно вкладкой.','Place troops on free squares of the coloured zone. Use the tabs to switch armies.');
   if(sel){sel.x=x;sel.y=y;S.sel=null;hint();return render()}
-  const r=room(S.pick);if(r<1)return say('Провизия закончилась. Уменьшите или уберите другой отряд.','Out of provisions. Shrink or remove another squad.');
-  const n=Math.min(cnt(),r);S.units.push(mk(S.pick,n,x,y,S.side));say(...(n<cnt()?[`Провизии хватило на ${fmt(n)}.`,`Provisions covered ${fmt(n)}.`]:[`${T[S.pick].n}: ${fmt(n)} на позиции.`,`${T[S.pick].e}: ${fmt(n)} in position.`]));render()}
-function ready(){if(!army(S.side).length)return;S.sel=null;
-  if(S.mode==='two'&&!S.side){S.side=1;if(!army(1).length)randomArmy(1);hint();return render()}
-  if(S.mode==='ai')randomArmy(1);
+  const r=room(S.pick);if(r<1)return say('Лимит войск исчерпан. Уменьшите или уберите другой отряд.','Troop limit reached. Shrink or remove another squad.');
+  const n=Math.min(cnt(),r);S.units.push(mk(S.pick,n,x,y,S.side));say(...(n<cnt()?[`В лимит поместилось ${fmt(n)}.`,`${fmt(n)} fit within the limit.`]:[`${T[S.pick].n}: ${fmt(n)} на позиции.`,`${T[S.pick].e}: ${fmt(n)} in position.`]));render()}
+function ready(){if(!army(0).length||!army(1).length)return;S.sel=null;
   S.start=S.units.map(u=>({...u}));battle()}
 function battle(){S.phase='battle';S.side=0;S.round=1;S.log=[];S.win=null;S.auto=false;$('end').hidden=true;turn();document.querySelector('.score').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
 
@@ -430,7 +437,7 @@ function showEnd(){const w=S.win,N=NAME(),lost=s=>S.start.filter(u=>u.side===s).
 ${w===null?'':`<p>${_('Выжившие унесут добычи:','Loot the survivors carry off:')} <b>${fmt(sum(w,'l'))}</b></p>`}<div class="row" style="justify-content:center"><button class="go" id="rematch">${_('Реванш','Rematch')}</button><button id="edit">${_('Изменить армию','Change army')}</button></div>`;
   $('end').hidden=false;say(`Бой длился раундов: ${S.round}.`,`Rounds fought: ${S.round}.`);
   $('rematch').onclick=()=>{gen++;S.units=S.start.map(u=>({...u}));reset();battle()};
-  $('edit').onclick=()=>{gen++;S.units=S.start.filter(u=>S.mode==='two'||!u.side).map(u=>({...u}));reset();S.phase='setup';S.side=0;S.log=[];hint();render()}}
+  $('edit').onclick=()=>{gen++;S.units=S.start.map(u=>({...u}));reset();S.phase='setup';S.side=0;S.log=[];hint();render()}}
 function reset(){busy=false;$('end').hidden=true;$('units').innerHTML='';els={};document.querySelectorAll('.fx').forEach(e=>e.remove())}
 async function tapBattle(x,y){if(busy||isAI(S.side))return;const u=at(x,y),sel=by(S.sel),mine=sel&&sel.side===S.side&&!sel.done;
   if(u&&u.side!==S.side&&mine){const b=spot(sel,u);
@@ -451,11 +458,12 @@ function tap(x,y){S.phase==='setup'?tapSetup(x,y):S.phase==='battle'&&tapBattle(
 $('lang').onclick=()=>{L=_('en','ru');try{localStorage.setItem('ash-lang',L)}catch{}setLang();const k=said;render();if(S.phase==='over')showEnd();say(...k)};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pick=b.dataset.t;S.sel=null;hint();render()};
 $('cnt').onchange=()=>{$('cnt').value=cnt();applyCnt()};
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const v=cnt()+ +b.dataset.add;$('cnt').value=Math.max(1,v===501?500:v);applyCnt()});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const v=cnt()+ +b.dataset.add;$('cnt').value=Math.max(1,v===1001?1000:v);applyCnt()});
 $('max').onclick=()=>{const u=by(S.sel);$('cnt').value=Math.max(1,room(u?u.t:S.pick,u));applyCnt()};
 $('del').onclick=()=>{S.units=S.units.filter(u=>u.id!==S.sel);S.sel=null;hint();render()};
-$('limit').onchange=()=>{S.limit=+$('limit').value;S.sel=null;for(const s of[0,1]){const f=sum(s,'f');if(S.limit&&f>S.limit)for(const u of army(s))u.n=u.n0=Math.max(1,Math.floor(u.n*S.limit/f))}render()};
-$('rand').onclick=()=>{S.sel=null;randomArmy(S.side);render()};
+$('limit').onchange=()=>{S.limit=+$('limit').value;S.sel=null;for(const s of[0,1]){const f=sum(s);if(S.limit&&f>S.limit)for(const u of army(s))u.n=u.n0=Math.max(1,Math.floor(u.n*S.limit/f))}render()};
+$('rand').onclick=()=>{S.sel=null;S.side?matchArmy(1):randomArmy(0);render()};
+$('t0').onclick=()=>tab(0);$('t1').onclick=()=>tab(1);
 $('clear').onclick=()=>{S.units=S.units.filter(u=>u.side!==S.side);S.sel=null;hint();render()};
 $('map').onclick=()=>{toss();props();render()};
 $('ready').onclick=ready;$('strike').onclick=doStrike;
@@ -463,10 +471,10 @@ $('endturn').onclick=()=>{if(!busy)next()};
 $('undo').onclick=()=>{const b=S.back,u=b&&by(b.id);if(busy||!u)return;u.x=b.x;u.y=b.y;u.moved=false;S.back=null;S.sel=u.id;S.aim=null;render()};
 $('auto').onclick=()=>{S.auto=!S.auto;S.sel=S.aim=null;if(S.auto&&!busy)think();else render()};
 function newGame(){gen++;reset();fresh(true);deployStart();props();hint();render()}
-function deployStart(){for(const[t,n,x,y]of START)S.units.push(mk(t,n,x,y,0));const f=sum(0,'f');if(S.limit&&f>S.limit)for(const u of S.units)u.n=u.n0=Math.floor(u.n*S.limit/f)}
+function deployStart(){for(const[t,n,x,y]of START)S.units.push(mk(t,n,x,y,0));const f=sum(0);if(S.limit&&f>S.limit)for(const u of S.units)u.n=u.n0=Math.floor(u.n*S.limit/f);matchArmy(1)}
 $('again').onclick=newGame;
 $('mode').onchange=()=>{const m=$('mode').value;S.mode=m;newGame()};
-function boot(d){setLang();if(d&&d.units&&d.v===2){S=d;props();if(S.phase==='over'){render();showEnd()}else{hint();render();if(S.phase==='battle'){if(isAI(S.side))think();else say('Бой продолжается. Выберите отряд.','The battle goes on. Pick a squad.')}}}else{fresh();deployStart();props();hint();render()}}
+function boot(d){setLang();if(d&&d.units&&d.v===3){S=d;props();if(S.phase==='over'){render();showEnd()}else{hint();render();if(S.phase==='battle'){if(isAI(S.side))think();else say('Бой продолжается. Выберите отряд.','The battle goes on. Pick a squad.')}}}else{fresh();deployStart();props();hint();render()}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
