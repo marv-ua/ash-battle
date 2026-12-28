@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Битва на пепле</title>
+<meta name="claude:search" content="Пошаговая тактическая мини-игра на клетчатой карте. Игрок расставляет первобытные войска, задаёт их численность и сражается с компьютером или вторым игроком на том же экране: стороны по очереди ходят всеми отрядами. Рисованные воины и всадники на динозаврах, вулканическая равнина, скалы и лава. Интерфейс на русском и английском, язык меняется кнопкой. Turn-based strategy, tactics battle in English or Russian.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Forum&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#35150f;--deep:#220c08;--ink:#ffeeda;--soft:#e5bb9c;--p0:#2fb5c4;--p1:#f0453a;--hot:#ffc146;--clay:#b8683f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Alegreya Sans","Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2{font:400 32px/1.05 Forum,Georgia,serif;margin:0}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:0;border-radius:6px;background:#5d2a1d;padding:6px 14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--hot);color:#2a0f08}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);padding:12px 16px}
+header>div{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px}}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.score b{display:block;font-size:20px;line-height:1.1}
+.score span{font-size:15px;color:var(--soft)}
+.score>:nth-child(3){text-align:right}
+#round{text-align:center;font-weight:700;color:var(--hot);font-size:16px;line-height:1.15}
+.tug{grid-column:1/-1;height:8px;border-radius:4px;background:var(--p1);overflow:hidden}
+#tug{height:100%;background:var(--p0);width:50%;transition:width .4s}
+</style>
+<header><div>
+<h1 data-en="Battle on the Ashes">Битва на пепле</h1>
+<div class="row">
+<select id="mode" aria-label="Соперник" data-aria="Opponent"><option value="ai" data-en="Vs computer">Против компьютера</option><option value="two" data-en="Two players, one screen">Вдвоём на одном экране</option></select>
+<button id="again" data-en="Restart">Заново</button>
+<button id="lang" lang="en">English</button>
+</div></div></header>
+<main>
+<style>
+#board{position:relative;width:100%;aspect-ratio:8/9.6;border-radius:10px;background:var(--clay);box-shadow:0 0 0 5px #1a0806,0 10px 0 5px #120504;isolation:isolate;touch-action:manipulation}
+#ground{position:absolute;inset:0;width:100%;height:100%;border-radius:10px}
+#cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(11,minmax(0,1fr))}
+#cells button{all:unset;cursor:pointer;box-shadow:inset 0 0 0 .5px #7a3a2255;position:relative}
+#cells .odd{background:#0000000d}
+#cells .zone0{background:#1fa3bd99}
+#cells .zone1{background:#d6281f80}
+#cells .mv{background:#fff0c480;box-shadow:inset 0 0 0 1px #fff3d0}
+#cells .rng::after{content:"";position:absolute;inset:44% 45%;border-radius:50%;background:#7d0f0a}
+#cells .hit{background:#e0201999;box-shadow:inset 0 0 0 2px #fff}
+#cells .aim{background:#ffc146;box-shadow:inset 0 0 0 3px #7d0f0a}
+#cells .sel{background:#ffffffb0}
+#cells button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.prop,.u{position:absolute;width:12.5%;height:9.0909%;pointer-events:none}
+.prop svg,.u svg{position:absolute;left:-15%;bottom:4%;width:130%;aspect-ratio:1;overflow:visible}
+.u{transition:left .11s linear,top .11s linear}
+.u i{position:absolute;left:8%;right:8%;bottom:2%;height:36%;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #1a0806}
+.u.s1 svg{transform:scaleX(-1)}
+.u.done svg{opacity:.6}
+.u.dead{opacity:0;transition:opacity .4s}
+.u em{position:absolute;left:50%;bottom:-13%;transform:translateX(-50%);background:#1a0806;border-bottom:3px solid var(--c);border-radius:4px;padding:0 4px;font:800 13px/15px "Alegreya Sans","Trebuchet MS",sans-serif;color:#fff;white-space:nowrap}
+.fx{position:absolute;pointer-events:none;z-index:90;transform:translate(-50%,-50%)}
+.num{font:800 21px/1 "Alegreya Sans","Trebuchet MS",sans-serif;color:#fff;text-shadow:0 0 3px #400,0 2px 0 #8d0d08,1px 0 0 #8d0d08,-1px 0 0 #8d0d08}
+.arrow{width:26px;height:4px;background:#fff0cf;border-radius:2px;box-shadow:0 0 0 1px #351009}
+.boom{width:12%;aspect-ratio:1}
+#end{position:absolute;inset:0;z-index:100;border-radius:10px;background:#220c08eb;display:grid;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center}
+#end h2{font-size:44px}
+#end table{border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}
+#end td,#end th{padding:4px 10px;text-align:right;font-weight:700}
+#end td:first-child{text-align:left;color:var(--soft);font-weight:500}
+#say{min-height:48px;padding:14px 0 0;font-weight:700;line-height:1.25}
+</style>
+<section>
+<div class="score">
+<div><b id="n0"></b><span id="a0"></span></div><div id="round"></div><div><b id="n1"></b><span id="a1"></span></div>
+<div class="tug"><div id="tug"></div></div>
+</div>
+<div id="board">
+<svg id="ground" viewBox="0 0 800 960" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="cells"></div><div id="props"></div><div id="units"></div>
+<div id="end" hidden></div>
+</div>
+<p id="say" role="status"></p>
+<div id="fore" hidden><span id="foretxt"></span><button id="strike" data-en="Attack">Атаковать</button></div>
+</section>
+
+<style>
+#pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pick button{padding:4px 4px 8px;display:grid;justify-items:center;line-height:1.1;font-size:15px;background:var(--clay);color:#260d06;align-content:end}
+#pick button[aria-pressed=true]{background:var(--hot);box-shadow:0 0 0 3px #fff}
+#pick svg{width:72px;height:72px;overflow:visible}
+.stack{display:grid;gap:14px;align-content:start}
+#cnt{width:110px;height:44px;border:0;border-radius:6px;background:#fff1dd;color:#260d06;font-weight:800;font-size:19px;text-align:center}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;margin:0}
+#stats div{border-top:2px solid #7c3d2a;padding-top:4px}
+#stats dt{font-size:14px;color:var(--soft);line-height:1.15}
+#stats dd{margin:0;font-size:21px;font-weight:800;line-height:1.2}
+#stats small{font-size:13px;font-weight:500;color:var(--soft);display:block;line-height:1.1}
+.food{height:12px;border-radius:6px;background:var(--deep);overflow:hidden}
+#foodbar{height:100%;background:var(--hot)}
+#fore{background:var(--hot);color:#2a0f08;border-radius:8px;padding:12px 14px;display:grid;gap:8px;font-weight:700}
+#fore button{background:#7d0f0a;color:#fff}
+#log{margin:0;padding:0;list-style:none;font-size:16px;color:var(--soft);display:grid;gap:4px}
+#log li:first-child{color:var(--ink)}
+details{border-top:2px solid #7c3d2a;padding-top:4px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details ul{margin:0;padding-left:20px;display:grid;gap:6px}
+#mode{max-width:215px}
+</style>
+<section class="stack">
+<h2 id="ptitle"></h2>
+<div id="setup" class="stack">
+<div id="pick"></div>
+<div class="row">
+<label for="cnt" data-en="Troops">Воинов</label>
+<button data-add="-500" aria-label="Меньше на 500" data-aria="500 fewer">−500</button>
+<input id="cnt" type="number" inputmode="numeric" min="1" max="999999" value="1500">
+<button data-add="500" aria-label="Больше на 500" data-aria="500 more">+500</button>
+<button id="max" data-en="Use all provisions">На всю провизию</button>
+<button id="del" hidden data-en="Remove squad">Убрать отряд</button>
+</div>
+<div>
+<div class="row" style="justify-content:space-between"><span id="foodtxt"></span>
+<select id="limit" aria-label="Лимит провизии" data-aria="Provision limit"><option value="10000" data-en="Limit 10,000">Лимит 10 000</option><option value="25000" data-en="Limit 25,000">Лимит 25 000</option><option value="100000" data-en="Limit 100,000">Лимит 100 000</option><option value="0" data-en="No limit">Без лимита</option></select></div>
+<div class="food" style="margin-top:8px"><div id="foodbar"></div></div>
+</div>
+<div class="row"><button id="ready" class="go">В бой</button><button id="rand" data-en="Random army">Случайная армия</button><button id="clear" data-en="Clear">Очистить</button><button id="map" data-en="New map">Другая карта</button></div>
+</div>
+<div id="fight" class="stack" hidden>
+<div class="row"><button id="endturn" class="go" data-en="End turn">Завершить ход</button><button id="undo" data-en="Undo move">Отменить шаг</button><button id="auto" aria-pressed="false">Автобой</button></div>
+</div>
+<dl id="stats"></dl>
+<ul id="log"></ul>
+<details><summary data-en="Rules">Правила</summary><ul>
+<li data-en="Sides take turns, each moving all of its squads. A squad may move and strike once. After striking it cannot move.">Стороны ходят по очереди, каждая всеми своими отрядами. Отряд может пройти и один раз ударить. После удара он ходить не может.</li>
+<li data-en="Squares per turn equal speed divided by 3: guards and warriors 3, mounted archers 4, riders 5. No diagonal moves or attacks.">Шаг в клетках равен скорости, делённой на 3: стражи и воители 3, верховые лучники 4, всадники 5. По диагонали не ходят и не бьют.</li>
+<li data-en="Damage grows with troop count and attack and shrinks with the target’s defense. Damage divided by health gives the losses.">Урон растёт с числом воинов и атакой, снижается защитой цели. Урон делится на здоровье: получаются потери.</li>
+<li data-en="Survivors strike back at half strength if the attacker is within their range. Archers also deal half damage at point-blank.">Выжившие отвечают в половину силы, если достают до нападающего. Стрелки вплотную тоже бьют вполовину.</li>
+<li data-en="Rocks block both movement and shots. Lava cannot be crossed, but you can shoot over it.">Скалы закрывают путь и обстрел. Через лаву нельзя пройти, но можно стрелять.</li>
+<li data-en="Provision cost sets how many troops fit in an army. The survivors’ load is the winner’s loot. If both sides still stand after 30 rounds, the greater power wins.">Расход провизии определяет, сколько войск войдёт в армию. Нагрузка выживших: добыча победителя. Если через 30 раундов живы обе стороны, побеждает большая сила.</li>
+</ul></details>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), W=8, H=11, K=.2, fmt=n=>Math.round(n).toLocaleString(L==='en'?'en-US':'ru-RU');
+let L='ru';try{L=localStorage.getItem('ash-lang')==='en'?'en':'ru'}catch{}
+const _=(ru,en)=>L==='en'?en:ru, dec=v=>_(String(v).replace('.',','),String(v)), nm=(t,l=L)=>l==='en'?T[t].e:T[t].n;
+const short=n=>n<10000?String(n):n<1e6?(n/1000).toFixed(n<1e5?1:0).replace('.',_(',','.'))+_('к','k'):(n/1e6).toFixed(1).replace('.',_(',','.'))+_('м','M');
+// p сила, a атака, d защита, h здоровье, s скорость, l нагрузка, r радиус, f провизия
+const T={
+g10:{n:'Стражи X',e:'Guards X',p:11,a:49,d:114,h:42,s:8,l:96,r:1,f:2.08},
+w9:{n:'Воители IX',e:'Warriors IX',p:9.1,a:84,d:49,h:18,s:9,l:96,r:1,f:1.88},
+w11:{n:'Воители XI',e:'Warriors XI',p:15,a:101,d:60,h:22,s:9,l:104,r:1,f:3.33},
+b9:{n:'Верховые лучники IX',e:'Mounted Archers IX',p:9.1,a:91,d:49,h:18,s:13,l:80,r:4,f:1.88},
+b11:{n:'Верховые лучники XI',e:'Mounted Archers XI',p:15,a:102,d:68,h:23,s:13,l:88,r:4,f:3.33},
+r10:{n:'Всадники X',e:'Riders X',p:11,a:90,d:65,h:21,s:14,l:80,r:1,f:2.08}};
+const ids=Object.keys(T), step=t=>Math.round(T[t].s/3);
+
+/* ---------- рисунки ---------- */
+const SK='#d9925f',SH='#b06c40';
+const rider=(x,y,c,arm)=>`<g transform="translate(${x} ${y})"><path d="M-3 22L7 34L12 32L6 20z" fill="${SH}"/><path d="M-8 4Q0-1 8 4L7 23H-7z" fill="${c}"/><path d="M-8 4Q-4 1-2 2L-3 23H-7z" fill="#0003" stroke="none"/><circle cx="1" cy="-7" r="7.5" fill="${SK}"/><path d="M-7-6Q-8-17 2-16Q9-15 8-9Q0-12-2-3z" fill="#2c1710"/>${arm}</g>`;
+const bow=(c)=>`<path d="M4 7L18 4" stroke="${SK}" stroke-width="5" fill="none"/><path d="M14-13Q30 3 15 20" fill="none" stroke="${c}" stroke-width="4.5"/><path d="M14-13L8 4L15 20" fill="none" stroke="#fff3d8" stroke-width="1.5"/><path d="M6 4H28" stroke="#fff3d8" stroke-width="2.5"/>`;
+const dino=(c,d,belly,cloth,head)=>`
+<path d="M40 60Q18 62 4 36Q14 82 46 80z" fill="${c}"/>
+<path d="M52 70L60 84L55 94H68L69 82L64 66z" fill="${d}"/>
+<path d="M30 58Q48 42 68 48L80 34L92 44Q82 74 56 80Q34 82 30 58z" fill="${c}"/>
+<path d="M48 79Q74 76 84 52Q86 70 66 79Q56 83 48 79z" fill="${belly}" stroke="none"/>
+<path d="M34 62Q28 78 38 82L33 94H48L49 82Q58 74 52 62z" fill="${c}"/>
+<path d="M74 62L82 67L79 71" fill="none"/>
+<path d="M37 53Q50 45 60 50L58 68Q48 74 40 66z" fill="${cloth}"/>${head}`;
+const axe=(x,y,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 14V-26" stroke="#6b3a1e" stroke-width="5"/><path d="M-3-26Q-20-30-17-8Q-8-13-1-12L2-26z" fill="${c}"/><path d="M-17-8Q-20-28-9-28" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+const warrior=(c,d,metal,top)=>`${axe(20,46,-28,metal)}
+<path d="M40 66L30 92H43L52 70z" fill="${SH}"/><path d="M52 68L60 92H73L64 64z" fill="${SK}"/>
+<path d="M36 40L20 50L24 56L40 50z" fill="${SH}"/>
+<path d="M34 38Q51 31 68 38L64 64H39z" fill="${SK}"/><path d="M34 38Q40 35 45 35L46 64H39z" fill="#0002" stroke="none"/>
+<path d="M37 60H66L70 76L60 73L53 84L46 74L35 78z" fill="${c}"/><path d="M37 60H66V66H37z" fill="${d}"/>
+<path d="M66 40L80 48L77 55L62 50z" fill="${SK}"/>
+<circle cx="52" cy="25" r="11" fill="${SK}"/><path d="M42 27Q44 44 55 43Q65 40 63 27Q55 33 42 27z" fill="#5a2413"/><circle cx="58" cy="24" r="1.8" fill="#241009" stroke="none"/>${top}
+<g transform="translate(100 0) scale(-1 1)">${axe(21,46,-24,metal)}</g>`;
+const ART={
+g10:`<path d="M36 40Q12 58 18 88L44 78z" fill="#9c2620"/>
+<path d="M24 46L12 12" stroke="#6b3a1e" stroke-width="6"/><path d="M4 4L20 0L26 14L10 20z" fill="#8d8078"/><path d="M4 4L20 0L22 5L7 9z" fill="#c4b8aa" stroke="none"/>
+<path d="M38 40L22 36L20 44L36 52z" fill="${SH}"/>
+<path d="M40 70V92H51V70z" fill="${SH}"/><path d="M55 70V92H67V70z" fill="${SK}"/>
+<path d="M34 39Q51 33 68 39L66 66H37z" fill="${SK}"/><path d="M34 62H68L72 82L53 78L34 84z" fill="#4a2a20"/>
+<circle cx="52" cy="26" r="11" fill="${SK}"/><path d="M43 28Q45 43 55 42Q64 39 63 28z" fill="#2c1710"/>
+<path d="M39 25Q39 9 53 9Q66 10 66 25z" fill="#9aa0a0"/><path d="M42 23Q43 13 52 12" stroke="#e6ecea" stroke-width="2.5" fill="none"/><path d="M50 10L53-1L58 10z" fill="#c8322a"/>
+<ellipse cx="74" cy="61" rx="20" ry="28" fill="#7b3f20"/><ellipse cx="74" cy="61" rx="14" ry="21" fill="#e9d5ae"/><path d="M62 50Q66 40 74 40" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M74 40V82M60 61H88" stroke="#9c2620" stroke-width="4"/><circle cx="74" cy="61" r="7" fill="#8d8078"/>`,
+w9:warrior('#4f8f35','#e0b13c','#eadfc2',`<path d="M41 24Q39 11 53 11Q66 12 64 22Q54 16 41 24z" fill="#2c1710"/><path d="M33 41Q51 26 70 41Q60 50 51 44Q42 50 33 41z" fill="#d9c29a"/>`),
+w11:warrior('#2f62c9','#f0e2c0','#c9d3d6',`<path d="M40 22Q40 11 53 11Q65 11 65 22z" fill="#efe2c4"/><path d="M42 17Q26 14 29-3Q34 9 46 11zM62 17Q78 14 75-3Q70 9 58 11z" fill="#3f78e0"/><path d="M28 42Q32 30 44 36L42 46z" fill="#2f62c9"/><path d="M76 42Q72 30 60 36L62 46z" fill="#2f62c9"/>`),
+b9:`<path d="M24 58L2 44L8 60L0 68L24 74z" fill="#5b3b28"/>
+<path d="M52 72L60 84L55 94H70M38 74L34 86L39 94H53" fill="none" stroke-width="9"/><path d="M52 72L60 84L55 94H70" fill="none" stroke="#c98d35" stroke-width="4.5"/><path d="M38 74L34 86L39 94H53" fill="none" stroke="#ffc65c" stroke-width="4.5"/>
+<path d="M18 60Q26 42 52 48Q66 50 70 22L86 26Q88 78 46 80Q22 80 18 60z" fill="#8a5a38"/><path d="M36 79Q74 82 82 48Q84 86 46 81z" fill="#5b3b28" stroke="none"/>
+<path d="M66 26Q62 6 78 6Q92 8 90 24Q80 34 66 26z" fill="#2b7f9c"/><path d="M86 9Q104 8 102 34Q96 24 84 26z" fill="#f2b234"/><path d="M70 6L64-4L74 2L77-6L81 6z" fill="#2b7f9c"/><circle cx="80" cy="15" r="3" fill="#fff"/><circle cx="81" cy="15" r="1" fill="#000"/>
+<path d="M26 54Q40 45 54 52L52 68L40 72L28 66z" fill="#4f8f35"/>${rider(40,29,'#2f9fc0',bow('#7a3f1c'))}`,
+r10:dino('#7f8a72','#5a644f','#c9c09a','#b52a22',`<path d="M70 38Q68 12 88 14Q108 16 109 30L108 34L84 36z" fill="#7f8a72"/><path d="M80 38L104 44Q102 52 90 52Q76 50 74 38z" fill="#7f8a72"/><path d="M84 36L108 34L104 44L82 40z" fill="#8d1a17"/><path d="M88 36l2 5 3-5 2 4 3-5 2 4 3-5" fill="#fff" stroke-width="1"/><circle cx="87" cy="23" r="3" fill="#ffd24a"/><path d="M72 20L66 10L78 15L80 6L87 14" fill="#e08a3a"/>`)+rider(45,29,'#b52a22',`<path d="M-22-18L40 0" stroke="#6b3a1e" stroke-width="4"/><path d="M38-5L54 4L37 5z" fill="#eadfc2"/><path d="M4 7L10-6" stroke="${SK}" stroke-width="5"/>`),
+b11:dino('#a9713f','#774a27','#e3bd86','#374b86',`<path d="M72 42Q68 20 88 20Q106 24 108 38L106 42L84 44z" fill="#a9713f"/><path d="M80 45L103 50Q100 58 89 58Q76 56 74 45z" fill="#a9713f"/><path d="M84 44L106 42L103 50L82 47z" fill="#8d1a17"/><path d="M88 43l2 5 3-5 2 4 3-5 2 4 3-5" fill="#fff" stroke-width="1"/><circle cx="88" cy="30" r="3" fill="#ffd24a"/><path d="M76 25Q70 6 84 2Q80 12 88 21zM92 22Q94 6 106 7Q100 14 101 26z" fill="#fff0d0"/>`)+rider(44,29,'#c93a83',bow('#e0529b'))};
+const svg=(t)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#241009" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${ART[t]}</g></svg>`;
+const ROCK=`<svg viewBox="0 0 100 100"><ellipse cx="54" cy="84" rx="50" ry="13" fill="#0004"/><path d="M8 84L18 46L34 34L44 10L64 20L72 42L90 56L94 84Q50 96 8 84z" fill="#4a3734"/><path d="M18 46L34 34L44 10L52 16L42 50L26 62L22 86L8 84z" fill="#8a6a5e"/><path d="M64 20L58 54L74 68L72 88Q90 88 94 84L90 56L72 42z" fill="#2f201f"/></svg>`;
+const LAVA=`<svg viewBox="0 0 100 100"><path d="M10 62Q14 42 40 44Q62 34 82 46Q100 58 90 76Q72 96 44 90Q8 90 10 62z" fill="#3a1711"/><path d="M18 64Q24 50 44 52Q64 42 78 54Q90 62 82 74Q66 86 44 82Q18 82 18 64z" fill="#ff7a1a"/><path d="M28 66Q36 57 50 61Q64 54 72 62Q76 70 60 73Q32 78 28 66z" fill="#ffd34d"/></svg>`;
+$('ground').innerHTML=`<defs><linearGradient id="gg" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#d98a4e"/><stop offset="1" stop-color="#a95a38"/></linearGradient></defs><rect width="800" height="960" rx="14" fill="url(#gg)"/>
+<path d="M0 210Q160 150 300 230T620 180T800 250V420Q600 330 430 410T0 380z" fill="#c67443"/><path d="M0 640Q200 560 380 660T800 600V790Q620 720 420 800T0 760z" fill="#98502f" opacity=".6"/>
+<g fill="none" stroke="#6b2a1a" stroke-width="7" stroke-linecap="round"><path d="M0 505L70 480L120 520L205 498L250 540M800 440L730 470L690 445L610 470M330 0L345 50L320 90L350 130M470 960L455 900L490 860"/></g>
+<g fill="none" stroke="#ff8a2a" stroke-width="2.5" stroke-linecap="round"><path d="M0 505L70 480L120 520L205 498M800 440L730 470L690 445"/></g>
+<g fill="#7d3f27">${[[90,90],[620,70],[250,330],[540,560],[700,700],[140,860],[380,470],[660,330]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="7"/><ellipse cx="${x+24}" cy="${y+8}" rx="7" ry="4"/>`).join('')}</g>`;
+
+/* ---------- состояние ---------- */
+let S, busy=false, gen=0, els={};
+const DEF={rock:[[2,4],[5,6],[0,5],[7,5]],lava:[[5,3],[2,7]]};
+const START=[['g10',2500,2,8],['w11',1100,5,8],['r10',2200,6,8],['b9',2000,3,10],['b11',1200,5,10],['w9',1900,3,8]];
+const mk=(t,n,x,y,side)=>({id:'u'+(S.nid++),t,n,n0:n,x,y,side,moved:false,done:false});
+const fresh=(keep)=>{const o=S;S={phase:'setup',mode:keep?o.mode:'ai',limit:keep?o.limit:25000,obs:keep?o.obs:DEF,units:[],nid:1,side:0,turn:0,round:1,pick:'g10',sel:null,aim:null,back:null,auto:false,log:[],start:null,win:null}};
+const at=(x,y)=>S.units.find(u=>u.n>0&&u.x===x&&u.y===y);
+const by=id=>S.units.find(u=>u.id===id);
+const has=(l,x,y)=>l.some(c=>c[0]===x&&c[1]===y);
+const wall=(x,y)=>x<0||y<0||x>=W||y>=H||has(S.obs.rock,x,y)||has(S.obs.lava,x,y);
+const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const army=s=>S.units.filter(u=>u.side===s&&u.n>0);
+const sum=(s,k)=>army(s).reduce((v,u)=>v+u.n*(k?T[u.t][k]:1),0);
+const NAME=()=>S.mode==='ai'?[_('Вы','You'),_('Компьютер','Computer')]:[_('Синие','Blue'),_('Красные','Red')];
+const isAI=s=>S.auto||(S.mode==='ai'&&s===1);
+const D=[[0,-1],[1,0],[-1,0],[0,1]];
+function flood(x,y,max,block){const m=new Map([[y*W+x,{x,y,d:0,p:null}]]),q=[m.get(y*W+x)];
+  for(const c of q){if(c.d>=max)continue;for(const[a,b]of D){const X=c.x+a,Y=c.y+b,k=Y*W+X;if(wall(X,Y)||m.has(k)||block(X,Y))continue;const o={x:X,y:Y,d:c.d+1,p:c};m.set(k,o);q.push(o)}}return m}
+const reach=u=>[...flood(u.x,u.y,u.moved?0:step(u.t),(x,y)=>{const o=at(x,y);return o&&o.side!==u.side}).values()].filter(c=>{const o=at(c.x,c.y);return !o||o===u});
+function sees(a,b){if(a.y>b.y||(a.y===b.y&&a.x>b.x))[a,b]=[b,a];const n=Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))*4;
+  for(let i=1;i<n;i++){const x=Math.round(a.x+(b.x-a.x)*i/n),y=Math.round(a.y+(b.y-a.y)*i/n);if(has(S.obs.rock,x,y))return false}return true}
+const can=(c,t,r)=>dist(c,t)<=r&&sees(c,t);
+function kills(a,b,n,cap,d,m){const A=T[a],B=T[b],near=A.r>1&&d===1?.5:1;return n<=0?0:Math.min(cap,Math.max(1,Math.round(n*A.a*A.a/(A.a+B.d)*K*near*m/B.h)))}
+function forecast(u,t,c){const d=dist(c,t),k=kills(u.t,t.t,u.n,t.n,d,1),left=t.n-k;return{k,back:d<=T[t.t].r?kills(t.t,u.t,left,u.n,d,.5):0}}
+function spot(u,t){let best=null;for(const c of reach(u)){if(!can(c,t,T[u.t].r))continue;const f=forecast(u,t,c),v=f.k*T[t.t].p-.8*f.back*T[u.t].p-c.d*.01;if(!best||v>best.v)best={c,f,v}}return best}
+
+/* ---------- отрисовка ---------- */
+const pos=(e,o)=>{e.style.left=o.x*12.5+'%';e.style.top=o.y*100/H+'%'};
+$('cells').innerHTML=Array.from({length:W*H},(_,i)=>`<button data-i="${i}"></button>`).join('');
+const cellEls=[...$('cells').children];
+cellEls.forEach((e,i)=>e.onclick=()=>tap(i%W,i/W|0));
+const picks=()=>$('pick').innerHTML=ids.map(t=>`<button data-t="${t}">${svg(t)}<span>${nm(t)}</span></button>`).join('');
+function props(){$('props').innerHTML=[...S.obs.rock.map(c=>[c,ROCK]),...S.obs.lava.map(c=>[c,LAVA])].map(([c,s])=>`<div class="prop" style="left:${c[0]*12.5}%;top:${c[1]*100/H}%;z-index:${s===ROCK?c[1]*2:0}">${s}</div>`).join('')}
+function drawUnits(){const live=new Set;
+  for(const u of S.units){live.add(u.id);let e=els[u.id];
+    if(!e){if(u.n<=0)continue;e=els[u.id]=document.createElement('div');e.style.setProperty('--c',`var(--p${u.side})`);e.innerHTML=`<i></i>${svg(u.t)}`;e.tag=document.createElement('div');e.tag.style.setProperty('--c',`var(--p${u.side})`);e.tag.innerHTML='<em></em>';$('units').append(e,e.tag)}
+    e.className=`u s${u.side}`+(u.n<=0?' dead':'')+(S.phase==='battle'&&u.side===S.side&&u.done?' done':'');
+    pos(e,u);e.style.zIndex=u.y*2+1;e.tag.className='u'+(u.n<=0?' dead':'');pos(e.tag,u);e.tag.style.zIndex=60;e.tag.firstChild.textContent=short(u.n)}
+  for(const k in els)if(!live.has(k)){els[k].tag.remove();els[k].remove();delete els[k]}}
+function render(){
+  const set=S.phase==='setup',sel=by(S.sel),mine=sel&&S.phase==='battle'&&sel.side===S.side&&!sel.done&&!busy&&!isAI(S.side);
+  const mv=mine&&!sel.moved?reach(sel):[],tg=new Set;
+  if(mine)for(const t of army(1-S.side))if(spot(sel,t))tg.add(t.y*W+t.x);
+  const mvs=new Set(mv.map(c=>c.y*W+c.x)),aim=by(S.aim);
+  cellEls.forEach((e,i)=>{const x=i%W,y=i/W|0,u=at(x,y),c=[];if((x+y)%2)c.push('odd');
+    if(set&&!wall(x,y)&&(S.side?y<3:y>7))c.push('zone'+S.side);
+    if(mvs.has(i))c.push('mv');
+    if(sel&&!set&&T[sel.t].r>1&&!wall(x,y)&&dist(sel,{x,y})&&can(sel,{x,y},T[sel.t].r))c.push('rng');
+    if(tg.has(i))c.push('hit');if(sel&&u===sel)c.push('sel');if(aim&&u===aim)c.push('aim');
+    e.className=c.join(' ');
+    e.ariaLabel=_(`Ряд ${y+1}, клетка ${x+1}`,`Row ${y+1}, square ${x+1}`)+(u?`: ${nm(u.t)}, ${u.n}, ${NAME()[u.side]}`:has(S.obs.rock,x,y)?_(': скала',': rock'):has(S.obs.lava,x,y)?_(': лава',': lava'):'')});
+  drawUnits();
+  const P=[sum(0,'p'),sum(1,'p')],N=NAME();
+  for(const s of[0,1]){$('n'+s).textContent=N[s];$('n'+s).style.color=s?'#ff8b80':'#6fdbe6';$('a'+s).textContent=_('Сила ','Power ')+fmt(P[s])}
+  $('tug').style.width=P[0]+P[1]?P[0]/(P[0]+P[1])*100+'%':'50%';
+  $('round').textContent=set?_('Расстановка','Setup'):_('Раунд ','Round ')+S.round;
+  $('setup').hidden=!set;$('fight').hidden=S.phase!=='battle';
+  $('ptitle').textContent=set?(S.mode==='ai'?_('Соберите армию','Build your army'):N[S.side]+_(': расстановка',': setup')):S.phase==='over'?_('Бой окончен','Battle over'):S.mode==='ai'?(S.side?_('Ход компьютера','Computer’s turn'):_('Ваш ход','Your turn')):_(`Ходят ${N[S.side].toLowerCase()}`,`${N[S.side]}’s turn`);
+  $('mode').value=S.mode;
+  $('fore').hidden=true;
+  if(set){
+    document.querySelectorAll('#pick button').forEach(b=>b.ariaPressed=String(b.dataset.t===(sel?sel.t:S.pick)));
+    const f=sum(S.side,'f');$('foodtxt').textContent=_('Провизия ','Provisions ')+fmt(f)+(S.limit?_(' из ',' of ')+fmt(S.limit):'');
+    $('foodbar').style.width=S.limit?Math.min(100,f/S.limit*100)+'%':'0';
+    $('limit').value=S.limit;$('del').hidden=!sel;$('max').hidden=!S.limit;
+    $('ready').textContent=S.mode==='two'&&!S.side?_('Готово, очередь красных','Done, Red’s turn'):_('В бой','To battle');$('ready').disabled=!army(S.side).length;
+  }else{
+    const ai=isAI(S.side);$('endturn').disabled=busy||ai;$('undo').disabled=busy||ai||!S.back;
+    $('auto').ariaPressed=String(S.auto);$('auto').textContent=S.auto?_('Остановить автобой','Stop auto-battle'):_('Автобой','Auto-battle');
+    $('fore').hidden=!(mine&&aim);
+    if(mine&&aim){const b=spot(sel,aim);if(b)$('foretxt').textContent=`${nm(sel.t)} → ${nm(aim.t)}. `+_(`Враг потеряет ${fmt(b.f.k)} из ${fmt(aim.n)}, `,`The enemy will lose ${fmt(b.f.k)} of ${fmt(aim.n)} and `)+(b.f.back?_(`ответ унесёт ${fmt(b.f.back)} ваших.`,`kill ${fmt(b.f.back)} of yours in return.`):_('ответить не сможет.','cannot strike back.'))}
+  }
+  const u=sel,t=u?u.t:S.pick,q=T[t],R=[[_('Сила','Power'),q.p],[_('Атака','Attack'),q.a],[_('Защита','Defense'),q.d],[_('Здоровье','Health'),q.h],[_('Скорость','Speed'),q.s,_(`шаг ${step(t)} кл.`,`${step(t)} squares`)],[_('Нагрузка','Load'),q.l],[_('Радиус','Range'),q.r,q.r>1?_('дальний бой','ranged'):_('вплотную','melee')],[_('Провизия','Provisions'),q.f]];
+  $('stats').innerHTML=R.map(r=>`<div><dt>${r[0]}</dt><dd>${dec(r[1])}${r[2]?`<small>${r[2]}</small>`:''}</dd></div>`).join('');
+  $('log').innerHTML=S.log.slice(0,5).map(l=>`<li>${typeof l==='string'?l:_(...l)}</li>`).join('');
+}
+let said=['',''];
+const say=(ru,en)=>{said=[ru,en];$('say').textContent=_(ru,en)};
+function setLang(){document.documentElement.lang=L;
+  for(const e of document.querySelectorAll('[data-en]')){e.dataset.ru??=e.textContent;e.textContent=e.dataset[L]}
+  for(const e of document.querySelectorAll('[data-aria]')){e.dataset.ariaRu??=e.ariaLabel;e.ariaLabel=L==='en'?e.dataset.aria:e.dataset.ariaRu}
+  $('lang').textContent=_('English','Русский');$('lang').lang=_('en','ru');document.title=_('Битва на пепле','Battle on the Ashes');picks()}
+
+/* ---------- расстановка ---------- */
+const cnt=()=>Math.max(1,Math.min(999999,Math.round(+$('cnt').value)||1));
+const room=(t,not)=>S.limit?Math.max(0,Math.floor((S.limit-army(S.side).reduce((v,u)=>v+(u===not?0:u.n*T[u.t].f),0))/T[t].f)):999999;
+const hint=()=>say(`Выберите войска и число, затем нажмите клетку в ${S.side?'красной':'синей'} зоне. Нажмите на отряд, чтобы изменить его.`,`Pick a troop type and number, then tap a square in the ${S.side?'red':'blue'} zone. Tap a squad to change it.`);
+function applyCnt(){const u=by(S.sel);if(u&&S.phase==='setup'){const r=Math.min(cnt(),room(u.t,u));u.n=u.n0=Math.max(1,r);if(r<cnt()){say(`Провизии хватает только на ${fmt(r)}.`,`Provisions only cover ${fmt(r)}.`)}render()}}
+function randomArmy(side){
+  S.units=S.units.filter(u=>u.side!==side);
+  const ranged=['b9','b11'],pool=['g10',ids[1+Math.random()*2|0],'r10',ranged[Math.random()*2|0],ids[Math.random()*6|0],ids[Math.random()*6|0]];
+  const w=pool.map(()=>1+Math.random()*.8),tot=w.reduce((a,b)=>a+b),lim=S.limit||Math.max(25000,sum(1-side,'f'));
+  pool.forEach((t,i)=>{const back=T[t].r>1,r=back?(Math.random()<.7?0:1):(Math.random()<.5?2:1),y=side?r:H-1-r;let x,k=0;
+    do x=Math.random()*W|0;while(at(x,y)&&++k<60);
+    if(!at(x,y))S.units.push(mk(t,Math.max(1,Math.floor(lim*w[i]/tot/T[t].f/10)*10),x,y,side))})}
+function toss(){const mid=[];for(let y=3;y<=5;y++)for(let x=0;x<W;x++)if(y<5||x<4)mid.push([x,y]);
+  for(let k=0;k<50;k++){mid.sort(()=>Math.random()-.5);const o={rock:[],lava:[]};mid.slice(0,4).forEach((c,i)=>o[i<2?'rock':i<3||Math.random()<.5?'lava':'rock'].push(c,[W-1-c[0],H-1-c[1]]));S.obs=o;
+    if(flood(0,0,999,()=>false).size===W*H-8)return}S.obs=DEF}
+function tapSetup(x,y){const u=at(x,y),sel=by(S.sel);
+  if(u&&u.side===S.side){S.sel=S.sel===u.id?null:u.id;if(S.sel){$('cnt').value=u.n;say(`${T[u.t].n}: измените число или нажмите свободную клетку, чтобы переставить.`,`${T[u.t].e}: change the number, or tap a free square to move them.`)}else hint();return render()}
+  if(wall(x,y)||u||!(S.side?y<3:y>7))return say('Ставить войска можно только в своей зоне.','You can only place troops in your own zone.');
+  if(sel){sel.x=x;sel.y=y;S.sel=null;hint();return render()}
+  const r=room(S.pick);if(r<1)return say('Провизия закончилась. Уменьшите или уберите другой отряд.','Out of provisions. Shrink or remove another squad.');
+  const n=Math.min(cnt(),r);S.units.push(mk(S.pick,n,x,y,S.side));say(...(n<cnt()?[`Провизии хватило на ${fmt(n)}.`,`Provisions covered ${fmt(n)}.`]:[`${T[S.pick].n}: ${fmt(n)} на позиции.`,`${T[S.pick].e}: ${fmt(n)} in position.`]));render()}
+function ready(){if(!army(S.side).length)return;S.sel=null;
+  if(S.mode==='two'&&!S.side){S.side=1;if(!army(1).length)randomArmy(1);hint();return render()}
+  if(S.mode==='ai')randomArmy(1);
+  S.start=S.units.map(u=>({...u}));battle()}
+function battle(){S.phase='battle';S.side=0;S.round=1;S.log=[];S.win=null;S.auto=false;$('end').hidden=true;turn();document.querySelector('.score').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
+
+/* ---------- бой ---------- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const wait=ms=>new Promise(r=>setTimeout(r,S.auto?ms*.6:ms));
+const anim=(e,k,o)=>{if(!calm.matches&&e)return e.animate(k,o)};
+const mid=u=>[(u.x+.5)*12.5,(u.y+.35)*100/H];
+function fx(cls,u,html=''){const e=document.createElement('div');e.className='fx '+cls;const[a,b]=mid(u);e.style.left=a+'%';e.style.top=b+'%';e.innerHTML=html;$('board').append(e);return e}
+async function blow(a,b,k){
+  const E=els[a.id]?.querySelector('svg'),d=dist(a,b),f=a.side?-1:1,g=gen;
+  if(T[a.t].r>1&&d>1){const[ax,ay]=mid(a),[bx,by]=mid(b),R=$('board').getBoundingClientRect(),ang=Math.atan2((by-ay)*R.height,(bx-ax)*R.width);
+    for(let i=0;i<4;i++){const e=fx('arrow',a);anim(e,[{left:ax+'%',top:ay+'%'},{left:(ax+bx)/2+'%',top:(ay+by)/2-5-i+'%'},{left:bx+'%',top:by+'%'}].map(s=>({...s,transform:`translate(-50%,-50%) rotate(${ang}rad)`})),{duration:330,delay:i*50,fill:'both'});setTimeout(()=>e.remove(),calm.matches?0:340+i*50)}
+    await wait(360)}
+  else{const s=`scaleX(${f})`,R=$('board').clientWidth/W*.5,dx=(b.x-a.x)*R,dy=(b.y-a.y)*R;anim(E,[{transform:`translate(0,0) ${s}`},{transform:`translate(${-dx*.3}px,${-dy*.3}px) ${s}`,offset:.35},{transform:`translate(${dx}px,${dy}px) ${s}`,offset:.65},{transform:`translate(0,0) ${s}`}],{duration:380});await wait(240)}
+  if(g!==gen)return;
+  const bang=fx('boom',b,'<svg viewBox="0 0 100 100"><path d="M50 0L60 32L92 14L70 46L100 62L66 64L68 98L46 70L18 90L30 58L0 46L34 38L22 8L44 30z" fill="#ffc146" stroke="#c3281a" stroke-width="5"/></svg>');
+  anim(bang,[{opacity:1,transform:'translate(-50%,-50%) scale(.3)'},{opacity:0,transform:'translate(-50%,-50%) scale(1.3) rotate(25deg)'}],{duration:320,fill:'both'});setTimeout(()=>bang.remove(),310);
+  anim(els[b.id],[{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:220});
+  const num=fx('num',b,'−'+fmt(k));anim(num,[{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-170%)',opacity:1,offset:.7},{transform:'translate(-50%,-210%)',opacity:0}],{duration:1000,fill:'both'});setTimeout(()=>num.remove(),980);
+  b.n-=k;drawUnits();await wait(430)}
+async function march(u,c){const path=[];for(let p=c;p&&p.p;p=p.p)path.unshift(p);const g=gen;
+  for(const p of path){u.x=p.x;u.y=p.y;drawUnits();await wait(calm.matches?20:115);if(g!==gen)return}
+  if(path.length)u.moved=true}
+async function strike(u,t,c){const g=gen;busy=true;S.back=null;S.aim=null;render();
+  await march(u,c);if(g!==gen)return;
+  const f=forecast(u,t,u),col=(x,l)=>`<b style="color:${x.side?'#ff8b80':'#6fdbe6'}">${nm(x.t,l)}</b>`,dead=t.n<=f.k;
+  await blow(u,t,f.k);if(g!==gen)return;
+  if(t.n>0&&f.back){await blow(t,u,f.back);if(g!==gen)return}
+  u.done=u.moved=true;
+  S.log.unshift([`${col(u,'ru')} бьют: ${col(t,'ru')} −${fmt(f.k)}${dead?', отряд уничтожен':''}${!dead&&f.back?`, в ответ −${fmt(f.back)}`:''}`,`${col(u,'en')} hit ${col(t,'en')} −${fmt(f.k)}${dead?', squad destroyed':''}${!dead&&f.back?`, return blow −${fmt(f.back)}`:''}`]);S.log.length=Math.min(S.log.length,20);
+  busy=false;S.sel=null;check();render()}
+function check(){if(S.phase!=='battle')return true;const a=army(0).length,b=army(1).length;if(a&&b)return false;finish(a?0:b?1:null);return true}
+const active=()=>army(S.side).filter(u=>!u.done&&(!u.moved||army(1-S.side).some(t=>spot(u,t))));
+function turn(){for(const u of S.units){u.moved=u.done=false}S.sel=S.aim=S.back=null;render();
+  if(isAI(S.side))return think();
+  say((S.mode==='ai'?'Ваш ход.':S.side?'Ходят красные.':'Ходят синие.')+' Выберите отряд, затем клетку или врага.',(S.mode==='ai'?'Your turn.':S.side?'Red’s turn.':'Blue’s turn.')+' Pick a squad, then a square or an enemy.')}
+function next(){if(S.phase!=='battle')return;S.side=1-S.side;if(!S.side&&++S.round>30){S.round=30;const a=sum(0,'p'),b=sum(1,'p');return finish(a===b?null:a>b?0:1)}turn()}
+async function think(){const g=gen,s=S.side;busy=true;render();say('Отряды выступают.','Squads are on the move.');await wait(450);
+  const list=army(s).filter(u=>!u.done).sort((a,b)=>T[b.t].r-T[a.t].r||T[b.t].s-T[a.t].s).map(u=>u.id);
+  for(const id of list){if(g!==gen||S.phase!=='battle')return;
+    if(!isAI(s)){busy=false;S.sel=null;render();return say('Автобой остановлен. Ходите сами.','Auto-battle stopped. Your move.')}
+    const u=by(id);if(u.n<=0||u.done)continue;let best=null;
+    for(const t of army(1-s)){const b=spot(u,t);if(b){if(b.f.k>=t.n)b.v*=1.4;if(!best||b.v>best.v)best={...b,t}}}
+    if(best){await strike(u,best.t,best.c);if(g!==gen)return;busy=S.phase==='battle';if(!busy)return}
+    else if(!u.moved){let go=null;const maps=army(1-s).map(t=>flood(t.x,t.y,999,()=>false));
+      for(const c of reach(u)){const d=Math.min(...maps.map(m=>m.get(c.y*W+c.x)?.d??99));if(!go||d<go.d)go={c,d}}
+      await march(u,go.c);if(g!==gen)return;u.done=true;drawUnits();await wait(90)}}
+  if(g!==gen)return;busy=false;S.back=null;next()}
+function finish(w){S.phase='over';S.win=w;S.sel=S.aim=null;busy=false;S.over=true;render();showEnd()}
+function showEnd(){const w=S.win,N=NAME(),lost=s=>S.start.filter(u=>u.side===s).reduce((v,u)=>v+u.n,0)-sum(s);
+  const h=w===null?_('Ничья','Draw'):S.mode==='ai'?(w?_('Поражение','Defeat'):_('Победа','Victory')):_(`Победили ${N[w].toLowerCase()}`,`${N[w]} wins`);
+  $('end').innerHTML=`<h2>${h}</h2><table><tr><td></td><th style="color:#6fdbe6">${N[0]}</th><th style="color:#ff8b80">${N[1]}</th></tr>
+<tr><td>${_('Потери','Losses')}</td><td>${fmt(lost(0))}</td><td>${fmt(lost(1))}</td></tr><tr><td>${_('Уцелело','Survived')}</td><td>${fmt(sum(0))}</td><td>${fmt(sum(1))}</td></tr></table>
+${w===null?'':`<p>${_('Выжившие унесут добычи:','Loot the survivors carry off:')} <b>${fmt(sum(w,'l'))}</b></p>`}<div class="row" style="justify-content:center"><button class="go" id="rematch">${_('Реванш','Rematch')}</button><button id="edit">${_('Изменить армию','Change army')}</button></div>`;
+  $('end').hidden=false;say(`Бой длился раундов: ${S.round}.`,`Rounds fought: ${S.round}.`);
+  $('rematch').onclick=()=>{gen++;S.units=S.start.map(u=>({...u}));reset();battle()};
+  $('edit').onclick=()=>{gen++;S.units=S.start.filter(u=>S.mode==='two'||!u.side).map(u=>({...u}));reset();S.phase='setup';S.side=0;S.log=[];hint();render()}}
+function reset(){busy=false;$('end').hidden=true;$('units').innerHTML='';els={};document.querySelectorAll('.fx').forEach(e=>e.remove())}
+async function tapBattle(x,y){if(busy||isAI(S.side))return;const u=at(x,y),sel=by(S.sel),mine=sel&&sel.side===S.side&&!sel.done;
+  if(u&&u.side!==S.side&&mine){const b=spot(sel,u);
+    if(!b){S.sel=u.id;S.aim=null;say(`${T[u.t].n}: ${fmt(u.n)}. Ваш отряд сейчас не достаёт.`,`${T[u.t].e}: ${fmt(u.n)}. Out of your squad’s reach for now.`);return render()}
+    if(S.aim===u.id)return doStrike();
+    S.aim=u.id;say('Нажмите на врага ещё раз, чтобы атаковать.','Tap the enemy again to attack.');return render()}
+  S.aim=null;
+  if(u){S.sel=S.sel===u.id?null:u.id;const own=u.side===S.side,i=u.done?0:u.moved?1:2;if(!S.sel)say('Выберите отряд.','Pick a squad.');else say(`${T[u.t].n}: ${fmt(u.n)}.`+(own?[' Уже сражались в этом ходу.',' Могут ударить, если враг в радиусе.',' Светлые клетки: путь, красные: цели.'][i]:''),`${T[u.t].e}: ${fmt(u.n)}.`+(own?[' Already fought this turn.',' Can strike if an enemy is in range.',' Light squares: moves, red: targets.'][i]:''));return render()}
+  if(mine&&!sel.moved){const c=reach(sel).find(c=>c.x===x&&c.y===y);
+    if(c){const g=gen,b={id:sel.id,x:sel.x,y:sel.y};busy=true;render();await march(sel,c);if(g!==gen)return;busy=false;S.back=b;
+      if(!army(1-S.side).some(t=>spot(sel,t))){S.sel=null;say(...(active().length?['Отряд на месте. Выберите следующий.','Squad in place. Pick the next one.']:['Все отряды отходили. Завершайте ход.','All squads have moved. End your turn.']))}else say('Враг в радиусе: выберите цель.','Enemy in range: pick a target.');return render()}}
+  S.sel=null;render()}
+async function doStrike(){const u=by(S.sel),t=by(S.aim);if(busy||!u||!t)return;const b=spot(u,t);if(!b)return;const g=gen;await strike(u,t,b.c);
+  if(g!==gen||S.phase!=='battle')return;if(!active().length){say('Все отряды отходили.','All squads have acted.');await wait(500);if(g===gen&&S.phase==='battle'&&!busy&&!active().length&&!isAI(S.side))next()}else say('Выберите следующий отряд.','Pick the next squad.')}
+function tap(x,y){S.phase==='setup'?tapSetup(x,y):S.phase==='battle'&&tapBattle(x,y)}
+
+/* ---------- кнопки ---------- */
+$('lang').onclick=()=>{L=_('en','ru');try{localStorage.setItem('ash-lang',L)}catch{}setLang();const k=said;render();if(S.phase==='over')showEnd();say(...k)};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pick=b.dataset.t;S.sel=null;hint();render()};
+$('cnt').onchange=()=>{$('cnt').value=cnt();applyCnt()};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const v=cnt()+ +b.dataset.add;$('cnt').value=Math.max(1,v===501?500:v);applyCnt()});
+$('max').onclick=()=>{const u=by(S.sel);$('cnt').value=Math.max(1,room(u?u.t:S.pick,u));applyCnt()};
+$('del').onclick=()=>{S.units=S.units.filter(u=>u.id!==S.sel);S.sel=null;hint();render()};
+$('limit').onchange=()=>{S.limit=+$('limit').value;S.sel=null;for(const s of[0,1]){const f=sum(s,'f');if(S.limit&&f>S.limit)for(const u of army(s))u.n=u.n0=Math.max(1,Math.floor(u.n*S.limit/f))}render()};
+$('rand').onclick=()=>{S.sel=null;randomArmy(S.side);render()};
+$('clear').onclick=()=>{S.units=S.units.filter(u=>u.side!==S.side);S.sel=null;hint();render()};
+$('map').onclick=()=>{toss();props();render()};
+$('ready').onclick=ready;$('strike').onclick=doStrike;
+$('endturn').onclick=()=>{if(!busy)next()};
+$('undo').onclick=()=>{const b=S.back,u=b&&by(b.id);if(busy||!u)return;u.x=b.x;u.y=b.y;u.moved=false;S.back=null;S.sel=u.id;S.aim=null;render()};
+$('auto').onclick=()=>{S.auto=!S.auto;S.sel=S.aim=null;if(S.auto&&!busy)think();else render()};
+function newGame(){gen++;reset();fresh(true);deployStart();props();hint();render()}
+function deployStart(){for(const[t,n,x,y]of START)S.units.push(mk(t,n,x,y,0));const f=sum(0,'f');if(S.limit&&f>S.limit)for(const u of S.units)u.n=u.n0=Math.floor(u.n*S.limit/f)}
+$('again').onclick=newGame;
+$('mode').onchange=()=>{const m=$('mode').value;S.mode=m;newGame()};
+function boot(d){setLang();if(d&&d.units){S=d;props();if(S.phase==='over'){render();showEnd()}else{hint();render();if(S.phase==='battle'){if(isAI(S.side))think();else say('Бой продолжается. Выберите отряд.','The battle goes on. Pick a squad.')}}}else{fresh();deployStart();props();hint();render()}}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
